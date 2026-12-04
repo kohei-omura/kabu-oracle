@@ -586,6 +586,7 @@ details.sell>.sh::before{background:var(--sell)}
 .cnt{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--shu-d);min-width:22px;text-align:center;
   padding:0 6px;border-radius:5px;border:1.5px solid rgba(207,69,39,.55);background:var(--shu-t);line-height:18px}
 .cnt:empty{display:none}
+.cnt{white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis;flex:none}
 .chev{margin-left:auto;flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
   border:1px solid var(--line2);background:var(--paper);transition:transform .3s ease}
 .chev::after{content:"";width:7px;height:7px;border-right:2px solid var(--ai);border-bottom:2px solid var(--ai);
