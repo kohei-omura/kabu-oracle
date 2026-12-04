@@ -70,7 +70,7 @@ class RunLoopTest(unittest.TestCase):
                 mock.patch.object(SS.M, "now_jst", clk.now), \
                 mock.patch.object(SS, "load_config", return_value=cfg), \
                 mock.patch.object(SS, "_on_actions", return_value=True), \
-                mock.patch.object(SS, "git_sync"), \
+                mock.patch.object(SS, "git_sync", return_value=False), \
                 mock.patch.object(SS, "backfill", return_value=0), \
                 mock.patch.object(SS, "commit_push"), \
                 mock.patch.object(SS, "sync_holdings", return_value=False), \
@@ -101,6 +101,53 @@ class RunLoopTest(unittest.TestCase):
         res, calls, _ = self._run(jst(2026, 11, 13, 23, 54), st)
         self.assertEqual(res, "done")
         self.assertEqual(calls, [])
+
+
+class GitSyncTest(unittest.TestCase):
+    """プログラムが更新されたかの判定（git は偽物に差し替え）。"""
+
+    def _sync(self, heads, names):
+        it = iter(heads)
+
+        def fake_git(*args):
+            if args[0] == "rev-parse":
+                return SimpleNamespace(stdout=next(it) + "\n", returncode=0)
+            if args[0] == "diff":
+                return SimpleNamespace(stdout="\n".join(names), returncode=0)
+            return SimpleNamespace(stdout="", returncode=0, stderr="")
+        with mock.patch.object(SS, "_on_actions", return_value=True), \
+                mock.patch.object(SS, "_git", side_effect=fake_git):
+            return SS.git_sync()
+
+    def test_code_change_detected(self):
+        self.assertTrue(self._sync(["a", "b"], ["kabu/report.py", "docs/index.html"]))
+
+    def test_data_only_change_ignored(self):
+        self.assertFalse(self._sync(["a", "b"], ["docs/index.html", "data/state.json", "holdings.txt"]))
+
+    def test_no_new_commit(self):
+        self.assertFalse(self._sync(["a", "a"], ["kabu/report.py"]))
+
+    def test_reload_hands_off_during_session(self):
+        clk = FakeClock(jst(2026, 12, 4, 10, 0))
+        calls = []
+        cfg = {"session": {"tick_minutes": 10, "max_minutes": 340, "overnight_hours": 10}}
+        with mock.patch.object(SS, "time", SimpleNamespace(monotonic=clk.monotonic, sleep=clk.sleep)), \
+                mock.patch.object(SS.M, "now_jst", clk.now), \
+                mock.patch.object(SS, "load_config", return_value=cfg), \
+                mock.patch.object(SS, "_on_actions", return_value=True), \
+                mock.patch.object(SS, "git_sync", side_effect=[False, True]), \
+                mock.patch.object(SS, "backfill", return_value=0), \
+                mock.patch.object(SS, "commit_push"), \
+                mock.patch.object(SS, "sync_holdings", return_value=False), \
+                mock.patch.object(SS, "handoff", side_effect=lambda: calls.append("handoff") or True), \
+                mock.patch.object(SS, "tick", side_effect=lambda c, s: calls.append("tick")), \
+                mock.patch.object(SS, "build"), \
+                mock.patch.object(SS.ST, "load", side_effect=lambda: {"runs": {}, "alerts": {}, "levels": {}}), \
+                mock.patch.object(SS.ST, "save"):
+            res = SS.run()
+        self.assertEqual(res, "reload")
+        self.assertEqual(calls, ["tick", "handoff"])
 
 
 if __name__ == "__main__":

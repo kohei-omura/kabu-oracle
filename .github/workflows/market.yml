@@ -30,8 +30,9 @@ permissions:
   actions: write        # 6時間制限の手前で後継ジョブを起動するため
 
 concurrency:
-  # 場中ランナー（長時間）と、holdings.txt 編集の反映（短時間）は別の待ち行列にする
-  group: market-${{ github.ref }}-${{ github.event_name == 'push' && 'sync' || 'run' }}
+  # 場中ランナー（長時間）・holdings.txt 編集の反映・手動の単発処理（report など）は別の待ち行列にする
+  # （手動の作り直しがランナーの終了待ちで何時間も止まらないように。session の手動実行と引き継ぎは run）
+  group: market-${{ github.ref }}-${{ github.event_name == 'push' && 'sync' || (github.event_name == 'workflow_dispatch' && inputs.task != 'session' && 'manual') || 'run' }}
   cancel-in-progress: false
 
 jobs:
