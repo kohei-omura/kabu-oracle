@@ -109,10 +109,24 @@ def _pull() -> bool:
     return False
 
 
-def git_sync() -> None:
-    """最新の main を取り込む（長期保有ボタンや holdings.txt の編集をすぐ反映するため）。"""
-    if _on_actions():
-        _pull()
+CODE_PATHS = ("kabu/", "main.py")
+
+
+def git_sync() -> bool:
+    """最新の main を取り込む（長期保有ボタンや holdings.txt の編集をすぐ反映するため）。
+
+    プログラム（kabu/・main.py）が更新されていたら True。動いているプロセスは古いプログラムを
+    読み込んだままなので、呼び出し側で後継ジョブに引き継いで読み込み直す。
+    """
+    if not _on_actions():
+        return False
+    before = _git("rev-parse", "HEAD").stdout.strip()
+    _pull()
+    after = _git("rev-parse", "HEAD").stdout.strip()
+    if not before or not after or before == after:
+        return False
+    names = _git("diff", "--name-only", before, after).stdout.split()
+    return any(n.startswith(CODE_PATHS) for n in names)
 
 
 def commit_push(msg: str, paths=PUSH_ALL) -> None:
@@ -240,7 +254,7 @@ def backfill(cfg: dict, until: float) -> int:
 
 
 def run(max_minutes: float | None = None) -> str:
-    """取引日の場中ループ。戻り値は終了理由（holiday / done / handoff / end / early）。"""
+    """取引日の場中ループ。戻り値は終了理由（holiday / done / handoff / reload / end / early）。"""
     t0 = time.monotonic()
     cfg = load_config()
     scfg = cfg.get("session") or {}
@@ -274,7 +288,11 @@ def run(max_minutes: float | None = None) -> str:
             rest = wake - time.monotonic()
             if rest > 0:
                 time.sleep(rest)
-            git_sync()
+            if git_sync():
+                _log("プログラムが更新されたので、後継ジョブで読み込み直します")
+                commit_push(f"session reload {day} [skip ci]")
+                if handoff():
+                    return "reload"
             continue
 
         cfg = load_config()          # 設定・ウォッチリストの変更を毎回反映
@@ -324,4 +342,9 @@ def run(max_minutes: float | None = None) -> str:
         rest = wake - time.monotonic()
         if rest > 0:
             time.sleep(rest)
-        git_sync()
+        if git_sync():
+            # 新しいプログラムで動かすため、後継ジョブに引き継いで読み込み直す（10分以内に反映）
+            _log("プログラムが更新されたので、後継ジョブで読み込み直します")
+            commit_push(f"session reload {day} [skip ci]")
+            if handoff():
+                return "reload"
