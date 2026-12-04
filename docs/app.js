@@ -626,6 +626,17 @@
     });
     document.addEventListener('toggle', sync, true);
     sync();
+    // 上端に貼り付いた時だけ、メニューの帯をすりガラスにする（それまでは札だけを空に浮かべる）
+    var ticking = false;
+    function stick() {
+      ticking = false;
+      var top = parseFloat(getComputedStyle(nav).top) || 0;
+      nav.classList.toggle('stuck', nav.getBoundingClientRect().top <= top + 0.5);
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(stick); }
+    }, { passive: true });
+    stick();
   })();
 })();
 
