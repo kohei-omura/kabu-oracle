@@ -1,27 +1,27 @@
 {
-  "generated": "2026.12.04 12:29",
-  "total": 2879,
+  "generated": "2026.12.04 16:00",
+  "total": 3254,
   "regime": {
-    "label": "もみ合い",
-    "icon": "☁",
-    "chg20": 0.3,
-    "price": 61257,
-    "chg1": -0.57
+    "label": "下落基調",
+    "icon": "☔",
+    "chg20": -1.9,
+    "price": 59945,
+    "chg1": -2.7
   },
   "buys": [
     {
       "code": "2418",
       "name": "ツカダ・グローバルホールディング",
-      "price": 615.0,
-      "score": 76.5,
+      "price": 612.0,
+      "score": 76.7,
       "signal": "BUY",
       "confidence": 96,
-      "entry": 615.0,
-      "stop": 585.8,
-      "target": 658.8,
+      "entry": 612.0,
+      "stop": 582.5,
+      "target": 656.3,
       "rr": 1.5,
-      "atr": 14.61,
-      "turnover": 126897455,
+      "atr": 14.75,
+      "turnover": 121095440,
       "reasons": [
         "ゴールデンクロス発生",
         "中期上昇トレンド（EMA25>EMA75）",
@@ -30,9 +30,9 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.24,
-        "volume": 0.65,
-        "relstr": 0.93
+        "meanrev": -0.19,
+        "volume": 0.46,
+        "relstr": 1.0
       },
       "error": null,
       "fund": {
@@ -40,7 +40,7 @@
         "pbr": 0.78,
         "roe": 14.4,
         "eqr": 27.6,
-        "divy": 2.28,
+        "divy": 2.29,
         "growth": 26.1,
         "theo": 2230,
         "cons": {
@@ -48,7 +48,7 @@
             "株マップ": {
               "fair": 2230,
               "lab": "u",
-              "gap": -72
+              "gap": -73
             },
             "PER": {
               "fair": 1916,
@@ -67,9 +67,9 @@
         },
         "eps": 127.72,
         "div": 14.0,
-        "score": 71.0
+        "score": 69.0
       },
-      "combined": 85.7,
+      "combined": 78.3,
       "bt": {
         "win_rate": 23,
         "days_tp": 11,
@@ -77,35 +77,35 @@
         "n": 219
       },
       "ez": {
-        "dip": 615,
-        "hi": 615,
+        "dip": 612,
+        "hi": 612,
         "gap": 0.0,
         "prob": 83,
         "note": "現値付近で約定しやすい"
       },
       "size": {
-        "shares": 300,
-        "amount": 184500,
-        "loss": 8760,
-        "lot_loss": 2920,
-        "cap": 10000,
-        "weak": false
+        "shares": 100,
+        "amount": 61200,
+        "loss": 2950,
+        "lot_loss": 2950,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
       "code": "5142",
       "name": "アキレス",
-      "price": 1926.0,
-      "score": 76.4,
+      "price": 1852.0,
+      "score": 78.0,
       "signal": "HOLD",
-      "confidence": 76,
-      "entry": 1926.0,
-      "stop": 1771.9,
-      "target": 2223.9,
-      "rr": 1.93,
-      "atr": 99.3,
-      "turnover": 365311900,
+      "confidence": 78,
+      "entry": 1852.0,
+      "stop": 1703.8,
+      "target": 2165.8,
+      "rr": 2.12,
+      "atr": 104.59,
+      "turnover": 363151215,
       "reasons": [
         "中期上昇トレンド（EMA25>EMA75）",
         "指数より強い（相対力プラス）"
@@ -113,17 +113,17 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.35,
-        "volume": 0.67,
-        "relstr": 1.0
+        "meanrev": -0.1,
+        "volume": 0.57,
+        "relstr": 0.93
       },
       "error": null,
       "fund": {
-        "per": 12.0,
-        "pbr": 0.59,
+        "per": 11.5,
+        "pbr": 0.57,
         "roe": 5.0,
         "eqr": 51.3,
-        "divy": 2.6,
+        "divy": 2.7,
         "growth": 4.0,
         "theo": 4894,
         "cons": {
@@ -131,17 +131,17 @@
             "株マップ": {
               "fair": 4894,
               "lab": "u",
-              "gap": -61
+              "gap": -62
             },
             "PER": {
               "fair": 2415,
               "lab": "u",
-              "gap": -20
+              "gap": -23
             },
             "ROE": {
               "fair": 2033,
               "lab": "u",
-              "gap": -5
+              "gap": -9
             }
           },
           "und": 3,
@@ -150,45 +150,45 @@
         },
         "eps": 160.99,
         "div": 50.0,
-        "score": 53.0
+        "score": 51.0
       },
-      "combined": 76.2,
+      "combined": 75.6,
       "bt": {
-        "win_rate": 49,
-        "days_tp": 21,
-        "days_sl": 12,
-        "n": 232
+        "win_rate": 46,
+        "days_tp": 23,
+        "days_sl": 13,
+        "n": 231
       },
       "ez": {
-        "dip": 1925,
-        "hi": 1926,
+        "dip": 1851,
+        "hi": 1852,
         "gap": 0.1,
         "prob": 80,
         "note": "現値付近で約定しやすい"
       },
       "size": {
         "shares": 0,
-        "amount": 192500,
-        "loss": 15310,
-        "lot_loss": 15310,
-        "cap": 10000,
-        "weak": false
+        "amount": 185100,
+        "loss": 14720,
+        "lot_loss": 14720,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
-      "code": "1938",
-      "name": "日本リーテック",
-      "price": 2845.0,
-      "score": 75.0,
+      "code": "4064",
+      "name": "日本カーバイド工業",
+      "price": 3950.0,
+      "score": 75.8,
       "signal": "HOLD",
       "confidence": 75,
-      "entry": 2845.0,
-      "stop": 2653.2,
-      "target": 3132.7,
-      "rr": 1.5,
-      "atr": 95.91,
-      "turnover": 253727450,
+      "entry": 3950.0,
+      "stop": 3634.0,
+      "target": 4510.6,
+      "rr": 1.77,
+      "atr": 186.86,
+      "turnover": 512585625,
       "reasons": [
         "中期上昇トレンド（EMA25>EMA75）",
         "指数より強い（相対力プラス）"
@@ -196,17 +196,266 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.53,
-        "volume": 0.79,
+        "meanrev": -0.28,
+        "volume": 0.5,
         "relstr": 1.0
       },
       "error": null,
       "fund": {
-        "per": 11.5,
-        "pbr": 1.02,
+        "per": 11.9,
+        "pbr": 0.96,
+        "roe": 7.5,
+        "eqr": 61.1,
+        "divy": 3.39,
+        "growth": 18.9,
+        "theo": 7764,
+        "cons": {
+          "judg": {
+            "株マップ": {
+              "fair": 7764,
+              "lab": "u",
+              "gap": -49
+            },
+            "PER": {
+              "fair": 4988,
+              "lab": "u",
+              "gap": -21
+            },
+            "ROE": {
+              "fair": 3866,
+              "lab": "f",
+              "gap": 2
+            }
+          },
+          "und": 2,
+          "avail": 3,
+          "buy": true
+        },
+        "eps": 332.55,
+        "div": 134.0,
+        "score": 60.0
+      },
+      "combined": 69.4,
+      "bt": {
+        "win_rate": 53,
+        "days_tp": 21,
+        "days_sl": 10,
+        "n": 235
+      },
+      "ez": {
+        "dip": 3950,
+        "hi": 3950,
+        "gap": 0.0,
+        "prob": 78,
+        "note": "現値付近で約定しやすい"
+      },
+      "size": {
+        "shares": 0,
+        "amount": 395000,
+        "loss": 31600,
+        "lot_loss": 31600,
+        "cap": 5000,
+        "weak": true
+      },
+      "fair": null
+    },
+    {
+      "code": "4234",
+      "name": "サンエー化研",
+      "price": 1131.0,
+      "score": 74.7,
+      "signal": "HOLD",
+      "confidence": 74,
+      "entry": 1131.0,
+      "stop": 1040.5,
+      "target": 1286.7,
+      "rr": 1.72,
+      "atr": 51.88,
+      "turnover": 93290185,
+      "reasons": [
+        "中期上昇トレンド（EMA25>EMA75）",
+        "指数より強い（相対力プラス）"
+      ],
+      "factors": {
+        "trend": 1.0,
+        "momentum": 1.0,
+        "meanrev": -0.26,
+        "volume": 0.36,
+        "relstr": 1.0
+      },
+      "error": null,
+      "fund": {
+        "per": 6.8,
+        "pbr": 0.48,
+        "roe": 6.7,
+        "eqr": 56.4,
+        "divy": 1.59,
+        "growth": 67.2,
+        "theo": 4277,
+        "cons": {
+          "judg": {
+            "株マップ": {
+              "fair": 4277,
+              "lab": "u",
+              "gap": -74
+            },
+            "PER": {
+              "fair": 2492,
+              "lab": "u",
+              "gap": -55
+            },
+            "ROE": {
+              "fair": 1982,
+              "lab": "u",
+              "gap": -43
+            }
+          },
+          "und": 3,
+          "avail": 3,
+          "buy": true
+        },
+        "eps": 166.11,
+        "div": 18.0,
+        "score": 65.0
+      },
+      "combined": 66.4,
+      "bt": {
+        "win_rate": 44,
+        "days_tp": 25,
+        "days_sl": 19,
+        "n": 232
+      },
+      "ez": {
+        "dip": 1131,
+        "hi": 1131,
+        "gap": 0.0,
+        "prob": 80,
+        "note": "現値付近で約定しやすい"
+      },
+      "size": {
+        "shares": 0,
+        "amount": 113100,
+        "loss": 9050,
+        "lot_loss": 9050,
+        "cap": 5000,
+        "weak": true
+      },
+      "fair": null
+    },
+    {
+      "code": "4174",
+      "name": "アピリッツ",
+      "price": 1051.0,
+      "score": 74.4,
+      "signal": "HOLD",
+      "confidence": 74,
+      "entry": 1051.0,
+      "stop": 966.9,
+      "target": 1272.7,
+      "rr": 2.64,
+      "atr": 73.89,
+      "turnover": 40612455,
+      "reasons": [
+        "中期上昇トレンド（EMA25>EMA75）",
+        "指数より強い（相対力プラス）"
+      ],
+      "factors": {
+        "trend": 1.0,
+        "momentum": 1.0,
+        "meanrev": -0.4,
+        "volume": 0.63,
+        "relstr": 0.95
+      },
+      "error": null,
+      "fund": {
+        "per": 19.5,
+        "pbr": 2.39,
+        "roe": 12.0,
+        "eqr": 30.2,
+        "divy": 2.76,
+        "growth": 146.7,
+        "theo": 978,
+        "cons": {
+          "judg": {
+            "株マップ": {
+              "fair": 978,
+              "lab": "o",
+              "gap": 7
+            },
+            "PER": {
+              "fair": 807,
+              "lab": "o",
+              "gap": 30
+            },
+            "ROE": {
+              "fair": 660,
+              "lab": "o",
+              "gap": 59
+            }
+          },
+          "und": 0,
+          "avail": 3,
+          "buy": false
+        },
+        "eps": 53.8,
+        "div": 29.0,
+        "score": 51.0
+      },
+      "combined": 58.0,
+      "bt": {
+        "win_rate": 64,
+        "days_tp": 22,
+        "days_sl": 16,
+        "n": 197
+      },
+      "ez": {
+        "dip": 1050,
+        "hi": 1051,
+        "gap": 0.1,
+        "prob": 81,
+        "note": "現値付近で約定しやすい"
+      },
+      "size": {
+        "shares": 0,
+        "amount": 105000,
+        "loss": 8310,
+        "lot_loss": 8310,
+        "cap": 5000,
+        "weak": true
+      },
+      "fair": null
+    },
+    {
+      "code": "1938",
+      "name": "日本リーテック",
+      "price": 2829.0,
+      "score": 71.9,
+      "signal": "HOLD",
+      "confidence": 71,
+      "entry": 2829.0,
+      "stop": 2632.8,
+      "target": 3123.4,
+      "rr": 1.5,
+      "atr": 98.12,
+      "turnover": 248214810,
+      "reasons": [
+        "中期上昇トレンド（EMA25>EMA75）",
+        "指数より強い（相対力プラス）"
+      ],
+      "factors": {
+        "trend": 1.0,
+        "momentum": 1.0,
+        "meanrev": -0.48,
+        "volume": 0.42,
+        "relstr": 1.0
+      },
+      "error": null,
+      "fund": {
+        "per": 11.4,
+        "pbr": 1.01,
         "roe": 9.1,
         "eqr": 73.2,
-        "divy": 3.41,
+        "divy": 3.43,
         "growth": 10.6,
         "theo": 5401,
         "cons": {
@@ -214,12 +463,12 @@
             "株マップ": {
               "fair": 5401,
               "lab": "u",
-              "gap": -47
+              "gap": -48
             },
             "PER": {
               "fair": 3711,
               "lab": "u",
-              "gap": -23
+              "gap": -24
             },
             "ROE": {
               "fair": 3180,
@@ -233,45 +482,45 @@
         },
         "eps": 247.42,
         "div": 97.0,
-        "score": 68.0
+        "score": 65.0
       },
-      "combined": 75.7,
+      "combined": 53.0,
       "bt": {
-        "win_rate": 41,
-        "days_tp": 14,
-        "days_sl": 17,
+        "win_rate": 40,
+        "days_tp": 15,
+        "days_sl": 18,
         "n": 233
       },
       "ez": {
-        "dip": 2845,
-        "hi": 2845,
+        "dip": 2829,
+        "hi": 2829,
         "gap": 0.0,
-        "prob": 78,
+        "prob": 79,
         "note": "現値付近で約定しやすい"
       },
       "size": {
         "shares": 0,
-        "amount": 284500,
-        "loss": 19180,
-        "lot_loss": 19180,
-        "cap": 10000,
-        "weak": false
+        "amount": 282900,
+        "loss": 19620,
+        "lot_loss": 19620,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
-      "code": "4064",
-      "name": "日本カーバイド工業",
-      "price": 4020.0,
-      "score": 75.1,
+      "code": "5013",
+      "name": "ユシロ",
+      "price": 3070.0,
+      "score": 71.5,
       "signal": "HOLD",
-      "confidence": 75,
-      "entry": 4020.0,
-      "stop": 3698.4,
-      "target": 4560.2,
-      "rr": 1.68,
-      "atr": 180.07,
-      "turnover": 513452575,
+      "confidence": 71,
+      "entry": 3070.0,
+      "stop": 2877.0,
+      "target": 3359.5,
+      "rr": 1.5,
+      "atr": 96.49,
+      "turnover": 133988405,
       "reasons": [
         "中期上昇トレンド（EMA25>EMA75）",
         "指数より強い（相対力プラス）"
@@ -279,251 +528,168 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.39,
-        "volume": 0.59,
-        "relstr": 1.0
+        "meanrev": -0.17,
+        "volume": 0.37,
+        "relstr": 0.77
       },
       "error": null,
       "fund": {
-        "per": 12.1,
-        "pbr": 0.97,
-        "roe": 7.5,
-        "eqr": 61.1,
-        "divy": 3.33,
-        "growth": 18.9,
-        "theo": 7764,
+        "per": 10.1,
+        "pbr": 0.81,
+        "roe": 8.0,
+        "eqr": 72.5,
+        "divy": 3.19,
+        "growth": -18.6,
+        "theo": 6814,
         "cons": {
           "judg": {
             "株マップ": {
-              "fair": 7764,
+              "fair": 6814,
               "lab": "u",
-              "gap": -48
+              "gap": -55
             },
             "PER": {
-              "fair": 4988,
+              "fair": 4562,
+              "lab": "u",
+              "gap": -33
+            },
+            "ROE": {
+              "fair": 3773,
               "lab": "u",
               "gap": -19
-            },
-            "ROE": {
-              "fair": 3866,
-              "lab": "f",
-              "gap": 4
-            }
-          },
-          "und": 2,
-          "avail": 3,
-          "buy": true
-        },
-        "eps": 332.55,
-        "div": 134.0,
-        "score": 62.0
-      },
-      "combined": 73.6,
-      "bt": {
-        "win_rate": 53,
-        "days_tp": 20,
-        "days_sl": 10,
-        "n": 236
-      },
-      "ez": {
-        "dip": 4020,
-        "hi": 4020,
-        "gap": 0.0,
-        "prob": 78,
-        "note": "現値付近で約定しやすい"
-      },
-      "size": {
-        "shares": 0,
-        "amount": 402000,
-        "loss": 32160,
-        "lot_loss": 32160,
-        "cap": 10000,
-        "weak": false
-      },
-      "fair": null
-    },
-    {
-      "code": "4234",
-      "name": "サンエー化研",
-      "price": 1146.0,
-      "score": 73.6,
-      "signal": "HOLD",
-      "confidence": 73,
-      "entry": 1146.0,
-      "stop": 1054.3,
-      "target": 1298.0,
-      "rr": 1.66,
-      "atr": 50.67,
-      "turnover": 91430745,
-      "reasons": [
-        "中期上昇トレンド（EMA25>EMA75）",
-        "指数より強い（相対力プラス）"
-      ],
-      "factors": {
-        "trend": 1.0,
-        "momentum": 1.0,
-        "meanrev": -0.34,
-        "volume": 0.37,
-        "relstr": 1.0
-      },
-      "error": null,
-      "fund": {
-        "per": 6.9,
-        "pbr": 0.48,
-        "roe": 6.7,
-        "eqr": 56.4,
-        "divy": 1.57,
-        "growth": 67.2,
-        "theo": 4277,
-        "cons": {
-          "judg": {
-            "株マップ": {
-              "fair": 4277,
-              "lab": "u",
-              "gap": -73
-            },
-            "PER": {
-              "fair": 2492,
-              "lab": "u",
-              "gap": -54
-            },
-            "ROE": {
-              "fair": 1982,
-              "lab": "u",
-              "gap": -42
             }
           },
           "und": 3,
           "avail": 3,
           "buy": true
         },
-        "eps": 166.11,
-        "div": 18.0,
-        "score": 67.0
+        "eps": 304.1,
+        "div": 98.0,
+        "score": 59.0
       },
-      "combined": 67.7,
+      "combined": 48.1,
       "bt": {
-        "win_rate": 45,
-        "days_tp": 24,
-        "days_sl": 19,
-        "n": 233
+        "win_rate": 41,
+        "days_tp": 12,
+        "days_sl": 13,
+        "n": 230
       },
       "ez": {
-        "dip": 1146,
-        "hi": 1146,
+        "dip": 3070,
+        "hi": 3070,
         "gap": 0.0,
-        "prob": 80,
+        "prob": 85,
         "note": "現値付近で約定しやすい"
       },
       "size": {
-        "shares": 100,
-        "amount": 114600,
-        "loss": 9170,
-        "lot_loss": 9170,
-        "cap": 10000,
-        "weak": false
+        "shares": 0,
+        "amount": 307000,
+        "loss": 19300,
+        "lot_loss": 19300,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
-      "code": "3968",
-      "name": "セグエグループ",
-      "price": 871.0,
-      "score": 74.0,
+      "code": "5845",
+      "name": "全保連",
+      "price": 1336.0,
+      "score": 70.0,
       "signal": "BUY",
-      "confidence": 94,
-      "entry": 871.0,
-      "stop": 801.3,
-      "target": 987.0,
-      "rr": 1.66,
-      "atr": 45.79,
-      "turnover": 681575390,
+      "confidence": 90,
+      "entry": 1336.0,
+      "stop": 1272.2,
+      "target": 1431.8,
+      "rr": 1.5,
+      "atr": 31.92,
+      "turnover": 61532150,
       "reasons": [
         "ゴールデンクロス発生",
         "中期上昇トレンド（EMA25>EMA75）",
-        "出来高急増（平均比 2.4倍）",
-        "指数より強い（相対力プラス）",
-        "値幅制限内に調整"
+        "RSI 74（買われすぎ）",
+        "上バンド接近（過熱）",
+        "出来高急増（平均比 6.1倍）"
       ],
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.73,
+        "meanrev": -1.0,
         "volume": 1.0,
         "relstr": 1.0
       },
       "error": null,
       "fund": {
-        "per": 19.2,
-        "pbr": 6.72,
-        "roe": 20.4,
-        "eqr": 32.3,
-        "divy": 2.07,
-        "growth": 34.3,
-        "theo": 652,
+        "per": 12.5,
+        "pbr": 4.33,
+        "roe": 35.9,
+        "eqr": 33.0,
+        "divy": 4.04,
+        "growth": 62.0,
+        "theo": 1539,
         "cons": {
           "judg": {
             "株マップ": {
-              "fair": 652,
-              "lab": "o",
-              "gap": 34
+              "fair": 1539,
+              "lab": "u",
+              "gap": -13
             },
             "PER": {
-              "fair": 682,
-              "lab": "o",
-              "gap": 28
+              "fair": 1605,
+              "lab": "u",
+              "gap": -17
             },
             "ROE": {
-              "fair": 330,
-              "lab": "o",
-              "gap": 164
+              "fair": 1385,
+              "lab": "f",
+              "gap": -4
             }
           },
-          "und": 0,
+          "und": 2,
           "avail": 3,
-          "buy": false
+          "buy": true
         },
-        "eps": 45.44,
-        "div": 18.0,
-        "score": 48.0
+        "eps": 107.0,
+        "div": 54.0,
+        "score": 70.0
       },
-      "combined": 60.8,
+      "combined": 46.7,
       "bt": {
-        "win_rate": 71,
-        "days_tp": 24,
-        "days_sl": 9,
-        "n": 235
+        "win_rate": 72,
+        "days_tp": 20,
+        "days_sl": 20,
+        "n": 211
       },
       "ez": {
-        "dip": 871,
-        "hi": 871,
-        "gap": 0.0,
+        "dip": 1334,
+        "hi": 1336,
+        "gap": 0.1,
         "prob": 82,
         "note": "現値付近で約定しやすい"
       },
       "size": {
-        "shares": 100,
-        "amount": 87100,
-        "loss": 6970,
-        "lot_loss": 6970,
-        "cap": 10000,
-        "weak": false
+        "shares": 0,
+        "amount": 133400,
+        "loss": 6180,
+        "lot_loss": 6180,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
       "code": "7917",
       "name": "ＺＡＣＲＯＳ",
-      "price": 1308.0,
-      "score": 73.8,
+      "price": 1307.0,
+      "score": 72.4,
       "signal": "BUY",
-      "confidence": 93,
-      "entry": 1308.0,
-      "stop": 1244.3,
-      "target": 1403.6,
+      "confidence": 92,
+      "entry": 1307.0,
+      "stop": 1241.9,
+      "target": 1404.7,
       "rr": 1.5,
-      "atr": 31.86,
-      "turnover": 233517100,
+      "atr": 32.57,
+      "turnover": 232705225,
       "reasons": [
         "ゴールデンクロス発生",
         "中期上昇トレンド（EMA25>EMA75）",
@@ -532,9 +698,9 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.21,
-        "volume": 0.27,
-        "relstr": 0.96
+        "meanrev": -0.2,
+        "volume": 0.04,
+        "relstr": 1.0
       },
       "error": null,
       "fund": {
@@ -569,128 +735,45 @@
         },
         "eps": 90.79,
         "div": 36.0,
-        "score": 44.0
+        "score": 43.0
       },
-      "combined": 57.7,
+      "combined": 44.7,
       "bt": {
         "win_rate": 48,
-        "days_tp": 16,
+        "days_tp": 17,
         "days_sl": 9,
         "n": 229
       },
       "ez": {
-        "dip": 1308,
-        "hi": 1308,
+        "dip": 1307,
+        "hi": 1307,
         "gap": 0.0,
         "prob": 78,
         "note": "現値付近で約定しやすい"
       },
       "size": {
-        "shares": 100,
-        "amount": 130800,
-        "loss": 6370,
-        "lot_loss": 6370,
-        "cap": 10000,
-        "weak": false
-      },
-      "fair": null
-    },
-    {
-      "code": "7990",
-      "name": "グローブライド",
-      "price": 2932.0,
-      "score": 72.2,
-      "signal": "HOLD",
-      "confidence": 72,
-      "entry": 2932.0,
-      "stop": 2769.3,
-      "target": 3176.0,
-      "rr": 1.5,
-      "atr": 81.34,
-      "turnover": 277900995,
-      "reasons": [
-        "中期上昇トレンド（EMA25>EMA75）",
-        "指数より強い（相対力プラス）"
-      ],
-      "factors": {
-        "trend": 1.0,
-        "momentum": 1.0,
-        "meanrev": -0.49,
-        "volume": 0.46,
-        "relstr": 1.0
-      },
-      "error": null,
-      "fund": {
-        "per": 11.6,
-        "pbr": 0.99,
-        "roe": 8.5,
-        "eqr": 52.7,
-        "divy": 3.41,
-        "growth": 1.7,
-        "theo": 5511,
-        "cons": {
-          "judg": {
-            "株マップ": {
-              "fair": 5511,
-              "lab": "u",
-              "gap": -47
-            },
-            "PER": {
-              "fair": 3785,
-              "lab": "u",
-              "gap": -23
-            },
-            "ROE": {
-              "fair": 3152,
-              "lab": "u",
-              "gap": -7
-            }
-          },
-          "und": 3,
-          "avail": 3,
-          "buy": true
-        },
-        "eps": 252.31,
-        "div": 100.0,
-        "score": 59.0
-      },
-      "combined": 56.1,
-      "bt": {
-        "win_rate": 67,
-        "days_tp": 21,
-        "days_sl": 13,
-        "n": 232
-      },
-      "ez": {
-        "dip": 2932,
-        "hi": 2932,
-        "gap": 0.0,
-        "prob": 74,
-        "note": "現値付近で約定しやすい"
-      },
-      "size": {
         "shares": 0,
-        "amount": 293200,
-        "loss": 16270,
-        "lot_loss": 16270,
-        "cap": 10000,
-        "weak": false
+        "amount": 130700,
+        "loss": 6510,
+        "lot_loss": 6510,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     },
     {
-      "code": "7320",
-      "name": "Ｓｏｌｖｖｙ",
-      "price": 1486.0,
-      "score": 71.2,
+      "code": "5821",
+      "name": "平河ヒューテック",
+      "price": 3500.0,
+      "score": 70.4,
       "signal": "BUY",
-      "confidence": 91,
-      "entry": 1486.0,
-      "stop": 1367.1,
-      "target": 1670.7,
-      "rr": 1.55,
-      "atr": 61.56,
-      "turnover": 98250690,
+      "confidence": 90,
+      "entry": 3500.0,
+      "stop": 3220.0,
+      "target": 3965.6,
+      "rr": 1.66,
+      "atr": 155.22,
+      "turnover": 325526250,
       "reasons": [
         "ゴールデンクロス発生",
         "中期上昇トレンド（EMA25>EMA75）",
@@ -699,149 +782,66 @@
       "factors": {
         "trend": 1.0,
         "momentum": 1.0,
-        "meanrev": -0.26,
-        "volume": 0.0,
+        "meanrev": -0.66,
+        "volume": 0.52,
         "relstr": 1.0
       },
       "error": null,
       "fund": {
-        "per": 9.6,
-        "pbr": 2.99,
-        "roe": 31.9,
-        "eqr": 16.0,
-        "divy": 2.02,
-        "growth": 1.3,
-        "theo": 2063,
+        "per": 13.3,
+        "pbr": 1.28,
+        "roe": 9.0,
+        "eqr": 75.3,
+        "divy": 1.63,
+        "growth": 149.7,
+        "theo": 5761,
         "cons": {
           "judg": {
             "株マップ": {
-              "fair": 2063,
+              "fair": 5761,
               "lab": "u",
-              "gap": -28
+              "gap": -39
             },
             "PER": {
-              "fair": 2334,
+              "fair": 3956,
               "lab": "u",
-              "gap": -36
+              "gap": -12
             },
             "ROE": {
-              "fair": 1985,
-              "lab": "u",
-              "gap": -25
+              "fair": 3069,
+              "lab": "o",
+              "gap": 14
             }
           },
-          "und": 3,
+          "und": 2,
           "avail": 3,
           "buy": true
         },
-        "eps": 155.58,
-        "div": 30.0,
-        "score": 60.0
+        "eps": 263.74,
+        "div": 57.0,
+        "score": 62.0
       },
-      "combined": 51.7,
+      "combined": 44.5,
       "bt": {
-        "win_rate": 34,
-        "days_tp": 24,
-        "days_sl": 18,
-        "n": 224
-      },
-      "ez": {
-        "dip": 1485,
-        "hi": 1486,
-        "gap": 0.1,
-        "prob": 82,
-        "note": "現値付近で約定しやすい"
-      },
-      "size": {
-        "shares": 0,
-        "amount": 148500,
-        "loss": 11790,
-        "lot_loss": 11790,
-        "cap": 10000,
-        "weak": false
-      },
-      "fair": null
-    },
-    {
-      "code": "5013",
-      "name": "ユシロ",
-      "price": 3100.0,
-      "score": 71.1,
-      "signal": "HOLD",
-      "confidence": 71,
-      "entry": 3100.0,
-      "stop": 2910.6,
-      "target": 3384.1,
-      "rr": 1.5,
-      "atr": 94.71,
-      "turnover": 135054720,
-      "reasons": [
-        "中期上昇トレンド（EMA25>EMA75）",
-        "指数より強い（相対力プラス）"
-      ],
-      "factors": {
-        "trend": 1.0,
-        "momentum": 1.0,
-        "meanrev": -0.3,
-        "volume": 0.75,
-        "relstr": 0.66
-      },
-      "error": null,
-      "fund": {
-        "per": 10.2,
-        "pbr": 0.82,
-        "roe": 8.0,
-        "eqr": 72.5,
-        "divy": 3.16,
-        "growth": -18.6,
-        "theo": 6814,
-        "cons": {
-          "judg": {
-            "株マップ": {
-              "fair": 6814,
-              "lab": "u",
-              "gap": -55
-            },
-            "PER": {
-              "fair": 4562,
-              "lab": "u",
-              "gap": -32
-            },
-            "ROE": {
-              "fair": 3773,
-              "lab": "u",
-              "gap": -18
-            }
-          },
-          "und": 3,
-          "avail": 3,
-          "buy": true
-        },
-        "eps": 304.1,
-        "div": 98.0,
-        "score": 59.0
-      },
-      "combined": 50.5,
-      "bt": {
-        "win_rate": 41,
+        "win_rate": 33,
         "days_tp": 11,
-        "days_sl": 13,
-        "n": 231
+        "days_sl": 11,
+        "n": 236
       },
       "ez": {
-        "dip": 3100,
-        "hi": 3100,
+        "dip": 3500,
+        "hi": 3500,
         "gap": 0.0,
-        "prob": 85,
+        "prob": 79,
         "note": "現値付近で約定しやすい"
       },
       "size": {
         "shares": 0,
-        "amount": 310000,
-        "loss": 18940,
-        "lot_loss": 18940,
-        "cap": 10000,
-        "weak": false
+        "amount": 350000,
+        "loss": 28000,
+        "lot_loss": 28000,
+        "cap": 5000,
+        "weak": true
       },
       "fair": null
     }
@@ -849,7 +849,7 @@
   "perf": {
     "n": 70,
     "wins": 20,
-    "open": 117,
+    "open": 127,
     "fill": 84,
     "tried": 210,
     "since": "2026-11-02",
