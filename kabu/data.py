@@ -70,47 +70,71 @@ def fetch_last_prices(codes: Iterable[str], interval: str = "15m",
     return out
 
 
+def _download(chunk: list[str], period: str, interval: str) -> dict[str, pd.DataFrame]:
+    """1バッチ分を取得して {code: 日足} を返す。バッチごと落ちたら1回だけ取り直す。"""
+    tickers = [to_ticker(c) for c in chunk]
+    data = None
+    for attempt in range(2):   # 回線の瞬断などでバッチごと落ちたら1回だけ取り直す
+        try:
+            data = yf.download(tickers, period=period, interval=interval,
+                               auto_adjust=True, progress=False,
+                               group_by="ticker", threads=True)
+        except Exception:
+            data = None
+        if data is not None and not getattr(data, "empty", True):
+            break
+        if attempt == 0:
+            time.sleep(3)
+    out: dict[str, pd.DataFrame] = {}
+    if data is None or getattr(data, "empty", True):
+        return out
+    multi = isinstance(data.columns, pd.MultiIndex)
+    for c, t in zip(chunk, tickers):
+        try:
+            sub = (data[t].dropna() if multi else data.dropna())
+            if not sub.empty:
+                out[c] = sub
+        except Exception:
+            pass
+    return out
+
+
 def fetch_many(codes: Iterable[str], period: str = "1y",
                interval: str = "1d", chunk_size: int = 120,
-               pause: float = 0.8) -> dict[str, pd.DataFrame]:
+               pause: float = 0.8, retry_rounds: int = 2,
+               retry_chunk: int = 40, cooldown: float = 20.0) -> dict[str, pd.DataFrame]:
     """一括ダウンロード。全銘柄(数千)でも安定するようバッチ分割して取得。
 
     Yahoo の一度のリクエストに大量ティッカーを渡すと失敗/制限されるため、
     chunk_size ごとに分割し、各バッチの間に pause 秒の小休止を入れる。
-    取得できなかった銘柄は単純にスキップ（{code: DataFrame} のみ返す）。
+    回数制限（YFRateLimitError）で取れなかった銘柄は、cooldown 秒休んでから
+    retry_chunk 件ずつ小分けに取り直す（最大 retry_rounds 回）。2026/12 に制限で
+    1割〜2割の銘柄が毎回抜けていたため。1件も増えない回が出たら打ち切る
+    （上場廃止などで本当にデータが無い銘柄に時間を使わない）。
     """
     codes = [str(c).strip() for c in codes]
     out: dict[str, pd.DataFrame] = {}
     total = len(codes)
 
     for start in range(0, total, chunk_size):
-        chunk = codes[start:start + chunk_size]
-        tickers = [to_ticker(c) for c in chunk]
-        data = None
-        for attempt in range(2):   # 回線の瞬断などでバッチごと落ちたら1回だけ取り直す
-            try:
-                data = yf.download(tickers, period=period, interval=interval,
-                                   auto_adjust=True, progress=False,
-                                   group_by="ticker", threads=True)
-            except Exception:
-                data = None
-            if data is not None and not getattr(data, "empty", True):
-                break
-            if attempt == 0:
-                time.sleep(3)
-
-        if data is not None and not getattr(data, "empty", True):
-            multi = isinstance(data.columns, pd.MultiIndex)
-            for c, t in zip(chunk, tickers):
-                try:
-                    sub = (data[t].dropna() if multi else data.dropna())
-                    if not sub.empty:
-                        out[c] = sub
-                except Exception:
-                    pass
-
+        out.update(_download(codes[start:start + chunk_size], period, interval))
         if total > chunk_size:
             print(f"  取得 {min(start + chunk_size, total)}/{total} "
                   f"（成功 {len(out)}）", flush=True)
             time.sleep(pause)
+
+    for rnd in range(1, retry_rounds + 1):
+        missing = [c for c in codes if c not in out]
+        if not missing:
+            break
+        print(f"  取り直し {rnd}回目: {len(missing)} 銘柄（{cooldown:.0f}秒休んでから）", flush=True)
+        time.sleep(cooldown)
+        before = len(out)
+        for start in range(0, len(missing), retry_chunk):
+            out.update(_download(missing[start:start + retry_chunk], period, interval))
+            time.sleep(pause * 2)
+        got = len(out) - before
+        print(f"  取り直し {rnd}回目: {got} 銘柄を回復（成功 {len(out)}/{total}）", flush=True)
+        if got == 0:
+            break
     return out
