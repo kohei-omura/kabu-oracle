@@ -477,9 +477,12 @@ def _risk_chips(h: dict, st: dict, pl: float, cfg: dict) -> str:
     if lv.get("be") and h.get("stop") is None:
         chips.append('<span class="btchip win">🔒 建値ストップ（損切＝買値）</span>')
     lim = int(rc.get("time_stop_days") or 0)
-    if (lim and days is not None and days >= lim and not h.get("long")
-            and pl < float(rc.get("time_stop_min_pct", 2))):
-        chips.append(f'<span class="btchip lose">⏳ {lim}日経っても伸びず→見直し</span>')
+    if lim and days is not None and days >= lim and not h.get("long"):
+        # 伸びたかどうかは株価で変わるので、目印は常に置いて表示だけ切り替える
+        # （app.js が最新株価で損益を計算し直す時に、基準以上なら隠す）
+        mn = float(rc.get("time_stop_min_pct", 2))
+        hid = " hidden" if pl >= mn else ""
+        chips.append(f'<span class="btchip lose" data-ts-min="{mn:g}"{hid}>⏳ {lim}日経っても伸びず→見直し</span>')
     return f'<div class="bt">{"".join(chips)}</div>' if chips else ""
 
 
@@ -651,6 +654,7 @@ h2 em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.2
 .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .btchip{font-size:11px;font-weight:700;color:var(--mut);background:var(--ai-t);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
 .btchip.win{color:var(--buy);border-color:rgba(29,122,80,.3);background:var(--buy-t)}
+.btchip[hidden]{display:none}
 .btchip.lose{color:var(--sell);border-color:rgba(182,42,61,.3);background:var(--sell-t)}
 .val{margin-top:9px}
 .tchip{display:inline-block;font-size:12px;font-weight:800;border-radius:7px;padding:2px 11px;border:1px solid var(--line2);color:var(--mut)}
@@ -1087,6 +1091,9 @@ APP_JS = r"""
         var v = (cur - buy) / buy * 100;
         pl.textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
         pl.className = 'score ' + (v >= 0 ? 'pos' : 'neg');
+        // 「見直し」の目印：含み益が基準（既定 +2%）以上に戻ったら隠し、下回ったら出す
+        var ts = cd.querySelector('[data-ts-min]');
+        if (ts) ts.hidden = v >= parseFloat(ts.getAttribute('data-ts-min'));
       }
       var st = cd.querySelector('[data-hold-st]');
       if (st) {
