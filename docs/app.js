@@ -278,6 +278,9 @@
         var v = (cur - buy) / buy * 100;
         pl.textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
         pl.className = 'score ' + (v >= 0 ? 'pos' : 'neg');
+        // 「見直し」の目印：含み益が基準（既定 +2%）以上に戻ったら隠し、下回ったら出す
+        var ts = cd.querySelector('[data-ts-min]');
+        if (ts) ts.hidden = v >= parseFloat(ts.getAttribute('data-ts-min'));
       }
       var st = cd.querySelector('[data-hold-st]');
       if (st) {
