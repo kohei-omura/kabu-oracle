@@ -178,14 +178,16 @@ def tick(cfg: dict, st: dict) -> None:
     from . import report as REP
     from . import watch as W
     from . import notify as N
-    REP.write_prices(cfg)
     REP.check_holdings(cfg, st)
+    REP.write_prices(cfg, st)      # 保有チェックで決まった最新のラインも一緒に載せる
     _, trig = W.check_watchlist(cfg)
     fresh = W.new_signals(trig, st, M.now_jst().date().isoformat())
     if fresh:
         msg = W.format_watch(fresh, M.now_jst().strftime("%Y-%m-%d %H:%M JST"))
         print(msg)
-        N.notify_all(cfg, "【株オラクル】売買タイミング検知", msg)
+        if not N.notify_all(cfg, "【株オラクル】売買タイミング検知", msg):
+            for a in fresh:            # 届かなかったら印を外し、次の回でもう一度知らせる
+                st.get("alerts", {}).pop(f"w:{a.code}:{a.signal}", None)
 
 
 def holdings_sig() -> str:
@@ -217,7 +219,7 @@ def build(cfg: dict, st: dict, with_rank: bool) -> None:
     scan = R.scan_universe(cfg, extra_codes=extra)
     store = FundStore()
     buys = REP.write_dashboard(cfg, scan=scan, store=store, st=st, track=with_rank)
-    REP.write_prices(cfg)
+    REP.write_prices(cfg, st)
     day = M.now_jst().date().isoformat()
     if with_rank and not ST.run_done(st, day, "rank"):
         from . import tracker as TR
@@ -226,8 +228,8 @@ def build(cfg: dict, st: dict, with_rank: bool) -> None:
                                perf=TR.summary(TR.load()))
         msg += REP.xmarket_note()      # 株×FX地合い（為替の向き）を2行添える。判定には使わない
         print(msg)
-        N.notify_all(cfg, "【株オラクル】本日のランキング", msg)
-        ST.run_mark(st, day, "rank", M.now_jst().strftime("%H:%M"))
+        if N.notify_all(cfg, "【株オラクル】本日のランキング", msg):
+            ST.run_mark(st, day, "rank", M.now_jst().strftime("%H:%M"))
 
 
 def backfill(cfg: dict, until: float) -> int:

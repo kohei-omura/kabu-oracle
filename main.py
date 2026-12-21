@@ -134,7 +134,7 @@ def main():
     elif args.cmd == "close":
         cmd_close(cfg)
     elif args.cmd == "prices":
-        REP.write_prices(cfg)
+        REP.write_prices(cfg, ST.load())
     elif args.cmd == "holdings":
         REP.check_holdings(cfg)
     elif args.cmd == "watch":

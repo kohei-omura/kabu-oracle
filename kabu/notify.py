@@ -8,6 +8,7 @@ LINE Notify は 2025/3/31 終了のため、後継の Messaging API を使用す
 """
 from __future__ import annotations
 import os
+import time
 import smtplib
 import ssl
 from email.mime.text import MIMEText
@@ -102,17 +103,33 @@ def send_email(host: str, port: int, user: str, password: str,
         return False
 
 
-def notify_all(cfg: dict, subject: str, text: str) -> None:
+RETRY_WAITS = (5, 20)     # LINE もメールも届かなかった時に、待って送り直す間隔（秒）
+
+
+def notify_all(cfg: dict, subject: str, text: str) -> bool:
+    """LINE とメールに送る。どちらかに届いたら True（届いていないのに「通知済み」にしないため）。
+
+    両方だめなら少し待って送り直す。dry-run は送らないので False（＝通知済みの印も付かない）。
+    """
     if os.getenv("KABU_DRY_RUN", "").lower() in ("1", "true", "yes"):
         print(f"[DRY RUN] 通知は送らず表示のみ: {subject}（{len(text)}文字）")
-        return
+        return False
     sec = cfg.get("secrets", {})
-    ok_line = send_line(sec.get("line_token"), sec.get("line_user_id"), text)
-    body = text
-    if not ok_line and last_line_error == "limit":
-        body = f"{LINE_LIMIT_NOTE}\n\n{text}"   # LINE が届かない理由をメールで伝える
-    ok_mail = send_email(
-        sec.get("smtp_host"), sec.get("smtp_port"), sec.get("smtp_user"),
-        sec.get("smtp_pass"), sec.get("mail_to"), subject, body,
-    )
-    print(f"通知結果: LINE={'OK' if ok_line else '-'} / MAIL={'OK' if ok_mail else '-'}")
+    configured = bool((sec.get("line_token") and sec.get("line_user_id"))
+                      or (sec.get("smtp_host") and sec.get("smtp_user")))
+    for wait in (0,) + (RETRY_WAITS if configured else ()):
+        if wait:
+            print(f"[通知] どちらにも届かなかったため {wait} 秒後に送り直します")
+            time.sleep(wait)
+        ok_line = send_line(sec.get("line_token"), sec.get("line_user_id"), text)
+        body = text
+        if not ok_line and last_line_error == "limit":
+            body = f"{LINE_LIMIT_NOTE}\n\n{text}"   # LINE が届かない理由をメールで伝える
+        ok_mail = send_email(
+            sec.get("smtp_host"), sec.get("smtp_port"), sec.get("smtp_user"),
+            sec.get("smtp_pass"), sec.get("mail_to"), subject, body,
+        )
+        print(f"通知結果: LINE={'OK' if ok_line else '-'} / MAIL={'OK' if ok_mail else '-'}")
+        if ok_line or ok_mail:
+            return True
+    return False
