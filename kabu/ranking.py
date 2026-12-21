@@ -346,7 +346,8 @@ def perf_text(perf: dict | None) -> str:
     if not perf or not perf.get("n"):
         return ""
     return (f"📈 これまでの実績：決着{perf['n']}件 勝率{perf['win']}%"
-            f"（95%: {perf['win_lo']}〜{perf['win_hi']}%）平均{perf['avg']:+.2f}%")
+            f"（95%: {perf['win_lo']}〜{perf['win_hi']}%）平均{perf['avg']:+.2f}%"
+            + (f" 日経平均との差{perf['vs']:+.2f}%" if perf.get("vs") is not None else ""))
 
 
 def format_ranking(buys, sells, total: int, date_str: str, regime: dict | None = None,
@@ -358,7 +359,7 @@ def format_ranking(buys, sells, total: int, date_str: str, regime: dict | None =
     if regime:
         lines.append(regime_text(regime))
         if regime.get("label") == "下落基調":
-            lines.append("  ※地合いが弱い日は買いサインのだましが増えます。推奨株数は半分にしています。")
+            lines.append("  ※地合いが弱い日です。推奨株数は控えめ（半分）にしています。")
     lines.append("")
     # 🔥 全方式割安（3/3）＝強い買い速報（買い候補の中から抽出）
     strong = [a for a in buys

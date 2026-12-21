@@ -141,6 +141,38 @@ def independent(recs: list[dict]) -> list[dict]:
     return out
 
 
+def add_bench(recs: list[dict], bench) -> None:
+    """決着した取引に、同じ期間の日経平均の騰落率 b(%) を付ける（買う前の終値 → 決着日の終値）。
+
+    候補を買う意味があったかは、もうかったかではなく「何もせず指数を持つより良かったか」で分かる。
+    """
+    if bench is None or not len(bench):
+        return
+    close = {t.date().isoformat(): float(v) for t, v in bench["Close"].dropna().items()}
+    days = sorted(close)
+    for r in recs:
+        if r.get("s") not in DONE or r.get("b") is not None or r["xd"] not in close:
+            continue
+        before = [d for d in days if d < r["fd"]]
+        if before:
+            r["b"] = round((close[r["xd"]] / close[before[-1]] - 1) * 100, 2)
+
+
+def mean_ci(xs: list[float], days: list[str]) -> tuple[float, float, float]:
+    """平均と95%信頼区間。同じ週の取引は相場につられて一緒に動くので、週ごとにまとめて誤差を見積もる。"""
+    n = len(xs)
+    m = sum(xs) / n
+    g: dict[tuple, float] = {}
+    for x, d in zip(xs, days):
+        k = date.fromisoformat(d).isocalendar()[:2]
+        g[k] = g.get(k, 0.0) + (x - m)
+    w = len(g)
+    if w < 2:
+        return round(m, 2), float("-inf"), float("inf")
+    half = 1.96 * math.sqrt(sum(v * v for v in g.values()) * w / (w - 1)) / n
+    return round(m, 2), round(m - half, 2), round(m + half, 2)
+
+
 def summary(recs: list[dict]) -> dict:
     """成績のまとめ（手数料・税は含まない）。1銘柄1建玉で数える。"""
     recs = independent(recs)
@@ -155,24 +187,30 @@ def summary(recs: list[dict]) -> dict:
            "tried": len(tried), "since": min((r["d"] for r in recs), default=None)}
     if n:
         lo, hi = wilson(wins, n)
-        mean = sum(rets) / n
-        sd = math.sqrt(sum((x - mean) ** 2 for x in rets) / (n - 1)) if n > 1 else 0.0
-        half = 1.96 * sd / math.sqrt(n) if n > 1 else 0.0
+        avg, avg_lo, avg_hi = mean_ci(rets, [r["d"] for r in done])
+        if math.isinf(avg_lo):                 # まだ1週分だけ：幅を出せないので点だけ
+            avg_lo = avg_hi = avg
+        vs = [r for r in done if r.get("b") is not None]
+        if len(vs) >= 20:                      # 少なすぎるうちは出さない
+            v, lo_, hi_ = mean_ci([r["ret"] - r["b"] for r in vs], [r["d"] for r in vs])
+            if not math.isinf(lo_):
+                out.update(vs=v, vs_lo=lo_, vs_hi=hi_, vs_n=len(vs))
         out.update(win=round(wins / n * 100), win_lo=round(lo * 100), win_hi=round(hi * 100),
-                   avg=round(mean, 2), avg_lo=round(mean - half, 2), avg_hi=round(mean + half, 2),
+                   avg=avg, avg_lo=avg_lo, avg_hi=avg_hi,
                    tp=sum(1 for r in done if r["s"] == "win"),
                    sl=sum(1 for r in done if r["s"] == "loss"),
                    to=sum(1 for r in done if r["s"] == "time"))
     return out
 
 
-def update(buys, frames: dict, day: str, path=PATH, add: bool = True) -> dict:
+def update(buys, frames: dict, day: str, path=PATH, add: bool = True, bench=None) -> dict:
     """今日の候補を記録し（add=True＝大引け後だけ）、過去の候補を採点して保存。まとめを返す。"""
     recs = load(path)
     if not recs and not add:
         return summary(recs)
     added = record(recs, day, buys) if add else 0
     decided = evaluate(recs, frames, day)
+    add_bench(recs, bench)
     save(recs, date.fromisoformat(day), path)
     s = summary(recs)
     print(f"[picks] 追加 {added}件・決着 {decided}件 → 決着済み {s['n']}件・未決 {s['open']}件")

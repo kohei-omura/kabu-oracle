@@ -64,6 +64,16 @@ class HoldingsAlertTest(unittest.TestCase):
         self.assertEqual(self.sent, [])
 
 
+class BreakevenOffTest(unittest.TestCase):
+    def test_default_off_but_never_lowers_raised_stop(self):
+        from kabu.config import load_config
+        cfg = load_config()
+        lv = {"buy": 500.0, "target": 560.0, "stop": 470.0, "set": "2026-12-01"}
+        st = {"levels": {"1111": dict(lv), "2222": dict(lv, be=True)}}
+        self.assertEqual(REP.fixed_levels({"code": "1111", "buy": 500.0}, 0.0, 555.0, cfg, st)[1], 470.0)
+        self.assertEqual(REP.fixed_levels({"code": "2222", "buy": 500.0}, 0.0, 555.0, cfg, st)[1], 500.0)
+
+
 class NotifyTest(unittest.TestCase):
     SEC = {"secrets": {"line_token": "t", "line_user_id": "u"}}
 
