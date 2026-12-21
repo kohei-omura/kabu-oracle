@@ -46,6 +46,8 @@
 | `fundstore.py` | 財務データのキャッシュ（全処理で共有） |
 | `state.py` | 通知の重複防止・その日の処理済み記録 |
 | `report.py` | ダッシュボード生成・株価更新・保有アラート |
+| `visual.py` | 画面の図（ローソク足チャート・ヘッダーの歯車）を SVG で描く |
+| `assets/` | アイコン・書体（使う文字だけに絞ったもの。`tools/build_fonts.py` で作り直す） |
 | `watch.py` | 監視銘柄のタイミング検知 |
 | `notify.py` | LINE / メール送信 |
 | `backtest.py` | 簡易バックテスト（`python -m kabu.backtest 7203`） |
