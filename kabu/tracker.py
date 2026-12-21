@@ -122,8 +122,28 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return max(0.0, c - h), min(1.0, c + h)
 
 
+def independent(recs: list[dict]) -> list[dict]:
+    """1銘柄1建玉に絞る：同じ銘柄を持っている間に出た候補は、別の取引として数えない。
+
+    同じ銘柄は何日も続けて候補に入る。全部数えると、ほぼ同じ値動きを何重にも数えることになり、
+    件数が多く見えて信頼区間が実際より狭くなる（実際にも、持っている間は買い直さない）。
+    """
+    out, busy = [], {}          # busy: {code: この日まで保有中}
+    for r in sorted(recs, key=lambda r: (r["d"], r.get("rk", 0))):
+        if r["d"] < busy.get(r["c"], ""):
+            continue
+        out.append(r)
+        s = r.get("s")
+        if s in DONE:
+            busy[r["c"]] = r.get("xd") or r["d"]
+        elif s in ("held", "open"):
+            busy[r["c"]] = "9999"
+    return out
+
+
 def summary(recs: list[dict]) -> dict:
-    """成績のまとめ（手数料・税は含まない）。"""
+    """成績のまとめ（手数料・税は含まない）。1銘柄1建玉で数える。"""
+    recs = independent(recs)
     done = [r for r in recs if r.get("s") in DONE]
     fills = [r for r in recs if r.get("s") in DONE + ("held",)]
     tried = fills + [r for r in recs if r.get("s") == "nofill"]
