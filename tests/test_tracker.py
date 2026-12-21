@@ -81,6 +81,14 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual((s["n"], s["wins"], s["open"], s["fill"]), (2, 1, 1, 67))
         self.assertEqual(s["avg"], 2.5)
 
+    def test_one_position_per_stock(self):
+        recs = [pick(s="loss", ret=-5.0, xd="2026-11-05"),
+                pick(d="2026-11-04", s="loss", ret=-5.0, xd="2026-11-05"),     # 保有中の再登場は数えない
+                pick(d="2026-11-05", s="held"),                                # 決着した日の夜からは別の取引
+                pick(d="2026-11-06", s="win", ret=9.0, xd="2026-11-09")]
+        self.assertEqual([r["d"] for r in TR.independent(recs)], ["2026-11-02", "2026-11-05"])
+        self.assertEqual(TR.summary(recs)["n"], 1)
+
     def test_record_dedupes_and_roundtrip(self):
         buys = [{"code": "1111", "name": "A", "price": 100, "target": 110, "stop": 95,
                  "ez": {"dip": 99}}, {"code": "2222", "name": "B", "price": 50,
