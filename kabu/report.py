@@ -356,7 +356,8 @@ def fixed_levels(h: dict, atr: float, cur: float, cfg: dict, st: dict):
     be = float((cfg.get("risk") or {}).get("breakeven_at") or 0)
     if stp is None and be > 0 and buy and t and t > buy and lv.get("hi", 0) >= buy + (t - buy) * be:
         s = max(s, float(buy))
-        lv["be"] = True
+        if not lv.get("be"):
+            lv["be"], lv["be_told"] = True, False   # 次の保有チェックで1回だけ知らせる
     return t, s
 
 
@@ -475,7 +476,7 @@ def _risk_chips(h: dict, st: dict, pl: float, cfg: dict) -> str:
     if days is not None:
         chips.append(f'<span class="btchip">保有 {days}日</span>')
     if lv.get("be") and h.get("stop") is None:
-        chips.append('<span class="btchip win">🔒 建値ストップ（損切＝買値）</span>')
+        chips.append('<span class="btchip win" data-be>🔒 建値ストップ（損切＝買値）</span>')
     lim = int(rc.get("time_stop_days") or 0)
     if lim and days is not None and days >= lim and not h.get("long"):
         # 伸びたかどうかは株価で変わるので、目印は常に置いて表示だけ切り替える
@@ -1130,15 +1131,58 @@ APP_JS = r"""
       }
     }
   }
+  /* 保有カードの利確/損切を最新のラインに合わせる（建値ストップなどで変わった時） */
+  function applyLevels(lv) {
+    if (!lv) return;
+    document.querySelectorAll('[data-hold]').forEach(function (cd) {
+      var v = lv[cd.getAttribute('data-hold')];
+      if (!v) return;
+      var buy = parseFloat(cd.getAttribute('data-hold-buy'));
+      [['tgt', '利確', v[0]], ['stp', '損切', v[1]]].forEach(function (x) {
+        var el = cd.querySelector('.lv.' + x[0]);
+        if (x[2] == null || !el) return;
+        cd.setAttribute('data-hold-' + x[0], x[2]);
+        var p = buy > 0 ? (x[2] / buy - 1) * 100 : null;
+        el.textContent = x[1] + ' ¥' + Math.round(x[2]).toLocaleString() +
+          (p == null ? '' : '（' + (p >= 0 ? '+' : '') + p.toFixed(1) + '%）');
+      });
+      var bt = cd.querySelector('.bt');
+      if (v[2] && bt && !cd.querySelector('[data-be]')) {
+        var chip = document.createElement('span');
+        chip.className = 'btchip win';
+        chip.setAttribute('data-be', '');
+        chip.textContent = '🔒 建値ストップ（損切＝買値）';
+        bt.appendChild(chip);
+      }
+    });
+  }
+  /* 自動更新が止まっていないか。止まっていれば知らせる文を返す（nowMs は現在時刻のミリ秒） */
+  function staleNote(d, nowMs) {
+    if (!d || !d.at || !d.open) return '';
+    var MIN = 60000, at = Date.parse(d.at), open = Date.parse(d.open);
+    if (isNaN(at) || isNaN(open)) return '';
+    var jst = new Date(nowMs + 9 * 60 * MIN), m = jst.getUTCHours() * 60 + jst.getUTCMinutes();
+    var sameDay = jst.toISOString().slice(0, 10) === d.at.slice(0, 10);
+    var when = d.at.slice(5, 10).replace('-', '/') + ' ' + d.asof;
+    // 場中（昼休みの間隔 約50分より長く）止まっている／次の開始予定を45分過ぎても動いていない
+    var stop = sameDay ? (open <= at && m >= 590 && m <= 965 && nowMs - at > 75 * MIN)
+                       : nowMs > open + 45 * MIN;
+    return stop ? '⚠ 自動更新が止まっています（最後の株価 ' + when + '）。保有アラートも届きません。証券会社のアプリで確認を。' : '';
+  }
   function refreshPrices() {
     return fetch('prices.json?t=' + Date.now())
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.px) return;
+        applyLevels(d.lv);
         applyPrices(d.px);
         applyLong(d.long);
         var lab = document.getElementById('pxasof');
-        if (lab && d.asof) lab.textContent = '株価 ' + d.asof + ' 時点（約20分遅延）';
+        var jstDay = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        var day = d.at && d.at.slice(0, 10) !== jstDay ? d.at.slice(5, 10).replace('-', '/') + ' ' : '';
+        if (lab && d.asof) lab.textContent = '株価 ' + day + d.asof + ' 時点（約20分遅延）';
+        var warn = document.getElementById('stale'), note = staleNote(d, Date.now());
+        if (warn) { warn.textContent = note; warn.hidden = !note; }
         if (q && q.value.trim()) run();
         renderWatch();
       })
@@ -2081,6 +2125,7 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
     
     <div class="brand"><span class="logo" aria-hidden="true">株</span><h1>株オラクル</h1><span class="en">Kabu Oracle</span></div>
     <div class="meta"><span>更新 <b>{date_str}</b></span><span>分析 <b>{total:,}</b> 銘柄</span><span id="pxasof"></span></div>
+    <p class="stale" id="stale" role="status" hidden></p>
     {regime_html}
     <a class="xapp" href="https://kohei-omura.github.io/GLOBE-ORACLE/">🌎 米国株は GLOBE ORACLE ›</a>
   </header>
@@ -2194,8 +2239,31 @@ def write_dashboard(cfg: dict, scan=None, store=None, st=None, track: bool = Fal
     return buys
 
 
-def write_prices(cfg: dict) -> dict:
-    """表示中の買い/売りTOP・保有銘柄・監視銘柄の最新株価を docs/prices.json に書く。"""
+def _live_levels(holds: list, prices: dict, cfg: dict, st: dict | None) -> dict:
+    """保有銘柄の今の利確/損切 {code: [利確, 損切, 建値ストップか]}。
+
+    カードの金額は昼と大引けの作り直しまで変わらないので、建値ストップで損切が上がった時などに
+    通知と画面が食い違わないよう、株価と一緒に届ける。
+    """
+    out = {}
+    if st is None:
+        return out
+    for h in holds:
+        c = str(h["code"])
+        if prices.get(c) is None or c not in (st.get("levels") or {}):
+            continue
+        t, s = fixed_levels(h, 0.0, float(prices[c]), cfg, st)
+        out[c] = [t, s, bool(st["levels"][c].get("be") and h.get("stop") is None)]
+    return out
+
+
+def write_prices(cfg: dict, st: dict | None = None) -> dict:
+    """表示中の買い/売りTOP・保有銘柄・監視銘柄の最新株価を docs/prices.json に書く。
+
+    at＝書いた日時、open＝次に自動更新が始まる予定の時刻（休場日を飛ばした取引日の 9:05）。
+    画面はこの2つで「更新が止まっている」ことに気づける。
+    """
+    from .session import next_open
     from . import data as D
     DOCS.mkdir(exist_ok=True)
     codes: set[str] = {str(c).strip() for c in (cfg.get("watchlist") or [])}
@@ -2217,8 +2285,16 @@ def write_prices(cfg: dict) -> dict:
         except Exception:
             pass
     prices = D.fetch_last_prices(sorted(codes))
-    now = M.now_jst().strftime("%H:%M")
-    out = {"asof": now, "px": {k: round(v) for k, v in prices.items()}, "long": longs}
+    if codes and not prices:
+        # 1件も取れない時に書くと「今の時刻・中身は空」になり、画面が新しく見えてしまう
+        print("価格更新: 1件も取れなかったため、前の株価を残します")
+        return {}
+    at = M.now_jst()
+    now = at.strftime("%H:%M")
+    out = {"asof": now, "at": at.isoformat(timespec="seconds"),
+           "open": next_open(at).isoformat(timespec="seconds"),
+           "px": {k: round(v) for k, v in prices.items()}, "long": longs,
+           "lv": _live_levels(holds, prices, cfg, st)}
     (DOCS / "prices.json").write_text(
         json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print(f"価格更新: {len(prices)} 件 @ {now} JST")
@@ -2256,19 +2332,23 @@ def check_holdings(cfg: dict, st: dict | None = None) -> list[str]:
     today = M.now_jst().strftime("%Y-%m-%d")
 
     tp, sl, sg, be, ts = [], [], [], [], []
+    marks, told = [], []        # 通知が届いてから「通知済み」にするもの
     rc = cfg.get("risk") or {}
     ts_days = int(rc.get("time_stop_days") or 0)
     ts_min = float(rc.get("time_stop_min_pct", 2))
     for h in holds:
         c = h["code"]
         buy = h.get("buy")
-        cur = px.get(c)
-        if cur is None:
-            continue
         name = namemap.get(c, "")
         df = frames.get(c)
+        cur = px.get(c)
+        if cur is None and df is not None and len(df):
+            cur = float(df["Close"].iloc[-1])      # 日中足が取れない時は日足の最新値で見張る
+            print(f"  {c}: 日中足が取れないため日足の最新値 ¥{cur:,.0f} で判定")
+        if cur is None:
+            print(f"  {c}: 株価が取れず判定できません（次の回で再試行）")
+            continue
         atr = float(S.ind.atr(df, 14).iloc[-1]) if (df is not None and len(df) > 20) else 0.0
-        be_before = bool(((st.get("levels") or {}).get(c) or {}).get("be"))
         tgt, stp = fixed_levels(h, atr, cur, cfg, st)     # 買値基準で固定したライン
         lv = (st.get("levels") or {}).get(c) or {}
         # ATR が出せない（日足の取得失敗など）場合は自動ラインを作らない。
@@ -2278,12 +2358,13 @@ def check_holdings(cfg: dict, st: dict | None = None) -> list[str]:
         long_hold = bool(h.get("long"))
         if tgt and not long_hold and cur >= tgt and not ST.already(st, f"{c}:tp", today):
             tp.append(f"  {c} {name}  現在¥{cur:,.0f} / 買値¥{(buy or 0):,.0f} ({pl:+.1f}%)  利確¥{tgt:,.0f}")
-            ST.mark(st, f"{c}:tp", today)
+            marks.append(f"{c}:tp")
         if stp and cur <= stp and not ST.already(st, f"{c}:sl", today):
             sl.append(f"  {c} {name}  現在¥{cur:,.0f} / 買値¥{(buy or 0):,.0f} ({pl:+.1f}%)  損切¥{stp:,.0f}")
-            ST.mark(st, f"{c}:sl", today)
+            marks.append(f"{c}:sl")
         # 建値ストップに切り替わった（含み益が出たので、損切を買値に引き上げた）
-        if lv.get("be") and not be_before and h.get("stop") is None:
+        if lv.get("be") and lv.get("be_told") is False and h.get("stop") is None:
+            told.append(lv)
             be.append(f"  {c} {name}  現在¥{cur:,.0f} ({pl:+.1f}%)  損切→買値¥{(buy or 0):,.0f}")
         # 時間切れ：買ってから time_stop_days 経っても伸びない（長期保有は除く）。1回だけ知らせる
         days = held_days(st, c)
@@ -2291,14 +2372,14 @@ def check_holdings(cfg: dict, st: dict | None = None) -> list[str]:
         if (ts_days and days is not None and days >= ts_days and not long_hold
                 and pl < ts_min and key not in st.get("alerts", {})):
             ts.append(f"  {c} {name}  {days}日保有 ({pl:+.1f}%)  資金を寝かせず見直しを")
-            ST.mark(st, key, today)
+            marks.append(key)
         # テクニカルの売りシグナル転換（価格ラインとは別の早期サイン）
         if df is not None and len(df) > 80:
             an = S.analyze(df, c, name, bench=bench, cfg=cfg)
             if an.error is None and an.signal == "SELL" and not ST.already(st, f"{c}:sg", today):
                 reason = an.reasons[0] if an.reasons else "下降サイン"
                 sg.append(f"  {c} {name}  現在¥{cur:,.0f} ({pl:+.1f}%)  {reason}")
-                ST.mark(st, f"{c}:sg", today)
+                marks.append(f"{c}:sg")
 
     sent = []
     if tp or sl or sg or be or ts:
@@ -2322,7 +2403,13 @@ def check_holdings(cfg: dict, st: dict | None = None) -> list[str]:
         parts.append("※自分用の目安です。最終判断はご自身で。")
         msg = "\n".join(parts)
         print(msg)
-        N.notify_all(cfg, "【株オラクル】保有アラート", msg)
+        if N.notify_all(cfg, "【株オラクル】保有アラート", msg):
+            for k in marks:
+                ST.mark(st, k, today)
+            for x in told:
+                x["be_told"] = True
+        else:
+            print("通知が届かなかったため、次の回でもう一度知らせます")
         sent.append(msg)
     else:
         print("到達アラートなし")
