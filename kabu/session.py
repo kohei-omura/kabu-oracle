@@ -75,7 +75,9 @@ def overnight_ok(now: datetime, target: datetime, hours: float) -> bool:
     """深夜に起こされたとき、朝の開始まで待つか（hours 以内なら待つ）。
 
     GitHub の cron は朝に来ないことが多く（実測：開始が毎日 11:41〜12:49）、前場の保有アラートが
-    抜けていた。一方で深夜（23〜2時台）にはほぼ毎晩来るので、その回を朝まで生かしておく。
+    抜けていた。一方で平日の夜（19〜2時台）にはほぼ毎晩来るので、その回を朝まで生かしておく。
+    2026/11/2〜12/21 の起動記録で確かめると、9:05 から動けた日は 10時間なら 21/34日、
+    14.5時間なら 27/34日（残りの抜けは、前夜に起動が来ない月曜だけ）。
     """
     return 0 <= (target - now).total_seconds() <= hours * 3600
 
@@ -262,7 +264,7 @@ def run(max_minutes: float | None = None) -> str:
     tick_min = int(scfg.get("tick_minutes", 10))
     deadline = t0 + max_minutes * 60
 
-    overnight_h = float(scfg.get("overnight_hours", 10))
+    overnight_h = float(scfg.get("overnight_hours", 14.5))
     git_sync()
     while True:
         now = M.now_jst()
