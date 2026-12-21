@@ -317,15 +317,58 @@
       }
     }
   }
+  /* 保有カードの利確/損切を最新のラインに合わせる（建値ストップなどで変わった時） */
+  function applyLevels(lv) {
+    if (!lv) return;
+    document.querySelectorAll('[data-hold]').forEach(function (cd) {
+      var v = lv[cd.getAttribute('data-hold')];
+      if (!v) return;
+      var buy = parseFloat(cd.getAttribute('data-hold-buy'));
+      [['tgt', '利確', v[0]], ['stp', '損切', v[1]]].forEach(function (x) {
+        var el = cd.querySelector('.lv.' + x[0]);
+        if (x[2] == null || !el) return;
+        cd.setAttribute('data-hold-' + x[0], x[2]);
+        var p = buy > 0 ? (x[2] / buy - 1) * 100 : null;
+        el.textContent = x[1] + ' ¥' + Math.round(x[2]).toLocaleString() +
+          (p == null ? '' : '（' + (p >= 0 ? '+' : '') + p.toFixed(1) + '%）');
+      });
+      var bt = cd.querySelector('.bt');
+      if (v[2] && bt && !cd.querySelector('[data-be]')) {
+        var chip = document.createElement('span');
+        chip.className = 'btchip win';
+        chip.setAttribute('data-be', '');
+        chip.textContent = '🔒 建値ストップ（損切＝買値）';
+        bt.appendChild(chip);
+      }
+    });
+  }
+  /* 自動更新が止まっていないか。止まっていれば知らせる文を返す（nowMs は現在時刻のミリ秒） */
+  function staleNote(d, nowMs) {
+    if (!d || !d.at || !d.open) return '';
+    var MIN = 60000, at = Date.parse(d.at), open = Date.parse(d.open);
+    if (isNaN(at) || isNaN(open)) return '';
+    var jst = new Date(nowMs + 9 * 60 * MIN), m = jst.getUTCHours() * 60 + jst.getUTCMinutes();
+    var sameDay = jst.toISOString().slice(0, 10) === d.at.slice(0, 10);
+    var when = d.at.slice(5, 10).replace('-', '/') + ' ' + d.asof;
+    // 場中（昼休みの間隔 約50分より長く）止まっている／次の開始予定を45分過ぎても動いていない
+    var stop = sameDay ? (open <= at && m >= 590 && m <= 965 && nowMs - at > 75 * MIN)
+                       : nowMs > open + 45 * MIN;
+    return stop ? '⚠ 自動更新が止まっています（最後の株価 ' + when + '）。保有アラートも届きません。証券会社のアプリで確認を。' : '';
+  }
   function refreshPrices() {
     return fetch('prices.json?t=' + Date.now())
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.px) return;
+        applyLevels(d.lv);
         applyPrices(d.px);
         applyLong(d.long);
         var lab = document.getElementById('pxasof');
-        if (lab && d.asof) lab.textContent = '株価 ' + d.asof + ' 時点（約20分遅延）';
+        var jstDay = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        var day = d.at && d.at.slice(0, 10) !== jstDay ? d.at.slice(5, 10).replace('-', '/') + ' ' : '';
+        if (lab && d.asof) lab.textContent = '株価 ' + day + d.asof + ' 時点（約20分遅延）';
+        var warn = document.getElementById('stale'), note = staleNote(d, Date.now());
+        if (warn) { warn.textContent = note; warn.hidden = !note; }
         if (q && q.value.trim()) run();
         renderWatch();
       })
