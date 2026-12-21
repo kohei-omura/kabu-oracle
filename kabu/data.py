@@ -101,13 +101,13 @@ def _download(chunk: list[str], period: str, interval: str) -> dict[str, pd.Data
 
 def fetch_many(codes: Iterable[str], period: str = "1y",
                interval: str = "1d", chunk_size: int = 120,
-               pause: float = 0.8, retry_rounds: int = 2,
+               pause: float = 1.2, retry_rounds: int = 3,
                retry_chunk: int = 40, cooldown: float = 20.0) -> dict[str, pd.DataFrame]:
     """一括ダウンロード。全銘柄(数千)でも安定するようバッチ分割して取得。
 
     Yahoo の一度のリクエストに大量ティッカーを渡すと失敗/制限されるため、
     chunk_size ごとに分割し、各バッチの間に pause 秒の小休止を入れる。
-    回数制限（YFRateLimitError）で取れなかった銘柄は、cooldown 秒休んでから
+    回数制限（YFRateLimitError）で取れなかった銘柄は、cooldown 秒（回を追うごとに倍）休んでから
     retry_chunk 件ずつ小分けに取り直す（最大 retry_rounds 回）。2026/12 に制限で
     1割〜2割の銘柄が毎回抜けていたため。1件も増えない回が出たら打ち切る
     （上場廃止などで本当にデータが無い銘柄に時間を使わない）。
@@ -127,8 +127,9 @@ def fetch_many(codes: Iterable[str], period: str = "1y",
         missing = [c for c in codes if c not in out]
         if not missing:
             break
-        print(f"  取り直し {rnd}回目: {len(missing)} 銘柄（{cooldown:.0f}秒休んでから）", flush=True)
-        time.sleep(cooldown)
+        rest = cooldown * 2 ** (rnd - 1)       # 制限が続く時ほど長く休む（20→40→80秒）
+        print(f"  取り直し {rnd}回目: {len(missing)} 銘柄（{rest:.0f}秒休んでから）", flush=True)
+        time.sleep(rest)
         before = len(out)
         for start in range(0, len(missing), retry_chunk):
             out.update(_download(missing[start:start + retry_chunk], period, interval))
