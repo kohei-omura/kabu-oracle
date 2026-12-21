@@ -44,6 +44,22 @@ class OvernightOkTest(unittest.TestCase):
         self.assertTrue(SS.overnight_ok(now, SS.next_open(now), 10))
 
 
+class OvernightConfigTest(unittest.TestCase):
+    """config.yaml の待ち時間で、実際に取りこぼした夜の起動を拾えること。"""
+
+    def setUp(self):
+        from kabu.config import load_config
+        self.h = float(load_config()["session"]["overnight_hours"])
+
+    def test_evening_fires_that_were_missed(self):
+        for now in (jst(2026, 12, 14, 22, 57), jst(2026, 12, 16, 19, 12), jst(2026, 12, 21, 22, 31)):
+            self.assertTrue(SS.overnight_ok(now, SS.next_open(now, True), self.h), now)
+
+    def test_afternoon_and_weekend_still_exit(self):
+        for now in (jst(2026, 12, 21, 16, 2), jst(2026, 12, 18, 20, 20)):
+            self.assertFalse(SS.overnight_ok(now, SS.next_open(now, True), self.h), now)
+
+
 class FakeClock:
     def __init__(self, start):
         self.t0, self.mono = start, 0.0
