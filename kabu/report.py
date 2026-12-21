@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import ranking as R
 from . import market as M
+from . import visual as V
 from .config import market_map, load_holdings
 
 JST = timezone(timedelta(hours=9))
@@ -88,7 +89,7 @@ def _val_block(price: float, fund) -> str:
             f'<div class="cverdict {vcls}">{verdict}</div></div>')
 
 
-def _card(rank: int, a, show_levels: bool, market: str = "") -> str:
+def _card(rank: int, a, show_levels: bool, market: str = "", chart: str = "") -> str:
     levels = ""
     if show_levels and a.entry and a.target and a.stop:
         rr = f' ・ RR {a.rr}' if a.rr else ''
@@ -146,7 +147,7 @@ def _card(rank: int, a, show_levels: bool, market: str = "") -> str:
             f'<span class="name">{_esc(a.name)}</span>{_seg(market)}</div>{_badge(a.signal)}</div>'
             f'<div class="row2"><span class="price" data-px="{_esc(a.code)}">¥{a.price:,.0f}</span>'
             f'<span class="score {sc_cls}">{sc_txt}</span>{_score_bar(disp)}</div>'
-            f'{levels}{ez_html}{_size_html(a)}{_more(bt_html + fund + val + reasons)}</div>')
+            f'{levels}{ez_html}{_size_html(a)}{_more(chart + bt_html + fund + val + reasons, "チャート・詳細" if chart else "詳細")}</div>')
 
 
 RESULT_LABEL = {"win": ("利確", "pos"), "loss": ("損切", "neg"), "time": ("時間切れ", ""),
@@ -195,11 +196,37 @@ def _perf_section(perf: dict, recs: list) -> str:
                     count=n, open_=False)
 
 
-def _more(inner: str) -> str:
+FONTS = ASSETS / "fonts"
+FONT_FACES = (("KO Gothic", 400, "gothic-400-core"), ("KO Gothic", 700, "gothic-700-core"),
+              ("KO Gothic", 400, "gothic-400-names"), ("KO Gothic", 700, "gothic-700-names"),
+              ("KO Mincho", 800, "mincho-800"), ("KO Mono", 500, "mono-500"), ("KO Mono", 600, "mono-600"))
+
+
+def _font_url(name: str) -> str:
+    """内容が変わったら URL も変わるようにする（古い書体がキャッシュに残らない）。"""
+    import hashlib
+    return f"fonts/{name}.woff2?v={hashlib.sha1((FONTS / (name + '.woff2')).read_bytes()).hexdigest()[:8]}"
+
+
+def _font_css() -> str:
+    """同梱した書体（tools/build_fonts.py で作る）。社名用は、その字が画面にある時だけ読み込まれる。"""
+    cs = json.loads((FONTS / "charset.json").read_text(encoding="utf-8"))
+    rng = ",".join(f"U+{ord(c):X}" for c in cs["names"])
+    return "".join(
+        f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url({_font_url(n)}) format('woff2')"
+        + (f";unicode-range:{rng}" if n.endswith("names") else "") + "}" for fam, w, n in FONT_FACES)
+
+
+def _font_preload() -> str:
+    return "".join(f'<link rel="preload" as="font" type="font/woff2" crossorigin href="{_font_url(n)}">'
+                   for n in ("mincho-800", "gothic-700-core", "gothic-400-core"))
+
+
+def _more(inner: str, label: str = "詳細") -> str:
     """カード内の細かい情報（勝率・財務・根拠）を「詳細▼」にしまう。"""
     if not inner:
         return ""
-    return ('<details class="more"><summary><span>詳細</span>'
+    return ('<details class="more"><summary><span>' + label + '</span>'
             '<span class="mchev" aria-hidden="true"></span></summary>'
             f'<div class="mbody">{inner}</div></details>')
 
@@ -392,7 +419,7 @@ def _pct_from(base, v) -> str:
     return f"（{(v / base - 1) * 100:+.1f}%）" if base and v else ""
 
 
-def _holding_card(h, a, cfg, st) -> str:
+def _holding_card(h, a, cfg, st, df=None) -> str:
     code = h["code"]
     buy = h.get("buy")
     if a is None:
@@ -469,6 +496,7 @@ def _holding_card(h, a, cfg, st) -> str:
             f'<div class="levels"><span class="lv">買値 {buy_s}</span>'
             f'<span class="lv tgt">利確 {_yen(tgt)}{_pct_from(buy, tgt)}</span>'
             f'<span class="lv stp">損切 {_yen(stp)}{_pct_from(buy, stp)}</span></div>'
+            f'{V.chart(df, _esc(code), [("利確", tgt, "tgt"), ("買値", buy, "buy"), ("損切", stp, "stp")])}'
             f'{_risk_chips(h, st, pl, cfg)}'
             f'{sell_warn}{lt_bar}{lt_box}{_more(bt_html + fund + val + reasons)}</div>')
 
@@ -508,7 +536,7 @@ CSS = """
   --bg:var(--washi); --bg2:var(--paper2); --card:var(--paper); --card2:var(--paper2);
   --buy:#1d7a50; --sell:#b62a3d; --hold:#6b7286; --blue:var(--ai-l);
   --buy-t:rgba(29,122,80,.09); --sell-t:rgba(182,42,61,.08);
-  --mono:'IBM Plex Mono',ui-monospace,monospace; --mincho:'Shippori Mincho',serif;
+  --mono:'KO Mono','KO Gothic',ui-monospace,monospace; --mincho:'KO Mincho','Hiragino Mincho ProN',serif;
   --r:14px; --sat:env(safe-area-inset-top,0px); --hh:350px;
   --glass:rgba(255,253,248,.58); --glass2:rgba(255,254,251,.74);
   --sh:0 1px 0 rgba(255,255,255,.85) inset,0 10px 26px -14px rgba(13,23,48,.32),0 2px 6px -3px rgba(13,23,48,.1);
@@ -517,7 +545,7 @@ CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--sat) + 64px);background:var(--ai-d)}
 body{position:relative;min-height:100vh;
-  font-family:'Zen Kaku Gothic New',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
+  font-family:'KO Gothic',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E %3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .31 0 0 0 0 .22 0 0 0 .075 0'/%3E%3C/filter%3E %3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .22' numOctaves='3' seed='7' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .11 -.035'/%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cpolygon points='20.6,68.5 23.0,68.9 22.8,70.9 20.9,70.6' transform='rotate(77 21 69)' fill='%23c49a45' opacity='0.21'/%3E%3Cpolygon points='84.1,275.2 85.8,275.5 85.7,277.0 84.2,276.7' transform='rotate(1 84 275)' fill='%23c49a45' opacity='0.15'/%3E%3Cpolygon points='133.7,18.1 135.4,18.4 135.3,19.9 133.9,19.6' transform='rotate(33 134 18)' fill='%23c49a45' opacity='0.20'/%3E%3Cpolygon points='39.5,108.6 42.5,109.1 42.2,111.6 39.8,111.2' transform='rotate(88 39 109)' fill='%23c49a45' opacity='0.22'/%3E%3Cpolygon points='207.4,175.3 209.0,175.6 208.9,177.0 207.5,176.7' transform='rotate(3 207 175)' fill='%23c49a45' opacity='0.10'/%3E%3Cpolygon points='273.1,210.3 276.2,210.8 275.9,213.4 273.4,213.0' transform='rotate(2 273 210)' fill='%23c49a45' opacity='0.21'/%3E%3Cpolygon points='144.7,219.1 146.6,219.4 146.4,221.1 144.9,220.8' transform='rotate(90 145 219)' fill='%23c49a45' opacity='0.11'/%3E%3Cpolygon points='163.8,221.1 166.8,221.6 166.5,224.1 164.1,223.7' transform='rotate(66 164 221)' fill='%23c49a45' opacity='0.23'/%3E%3Cpolygon points='238.0,274.5 240.0,274.8 239.8,276.5 238.2,276.2' transform='rotate(62 238 275)' fill='%23c49a45' opacity='0.26'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E %3Cg fill='none' stroke='%231b2a4a' stroke-opacity='0.06' stroke-width='1'%3E %3Cpath d='M0 56H38M74 56H112M56 0V38M56 74V112'/%3E %3Cpath d='M56 38L74 56L56 74L38 56Z'/%3E%3Cpath d='M56 44L68 56L56 68L44 56Z'/%3E %3Cpath d='M14 14L30 30M98 14L82 30M14 98L30 82M98 98L82 82'/%3E %3Cpath d='M30 30H44V18M82 82H68V94M82 30V44H94M30 82V68H18'/%3E %3Ccircle cx='44' cy='18' r='2.2'/%3E%3Ccircle cx='68' cy='94' r='2.2'/%3E%3Ccircle cx='94' cy='44' r='2.2'/%3E%3Ccircle cx='18' cy='68' r='2.2'/%3E %3Cg stroke-width='3.2' stroke-dasharray='2.6 2.64'%3E%3Ccircle cx='0' cy='0' r='11'/%3E%3Ccircle cx='112' cy='0' r='11'/%3E%3Ccircle cx='0' cy='112' r='11'/%3E%3Ccircle cx='112' cy='112' r='11'/%3E%3C/g%3E %3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='112' cy='0' r='6'/%3E%3Ccircle cx='0' cy='112' r='6'/%3E%3Ccircle cx='112' cy='112' r='6'/%3E %3C/g%3E%3C/svg%3E"),linear-gradient(180deg,var(--washi),var(--washi2));
   background-size:260px 260px,300px 300px,112px 112px,auto;
   line-height:1.65;font-feature-settings:"palt";
@@ -544,9 +572,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);z-i
   -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent);mask-image:linear-gradient(180deg,#000 45%,transparent);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'%3E %3Cg fill='%23f4efe4'%3E%3Cpath d='M0 70 C60 70 70 52 130 52 H330 C380 52 385 70 430 70 H600 V120 H0Z' opacity='.55'/%3E %3Cpath d='M0 96 C40 96 50 82 100 82 H250 C290 82 300 96 340 96 H520 C560 96 570 96 600 96 V120 H0Z' opacity='.8'/%3E%3C/g%3E%3C/svg%3E");background-size:600px 120px;background-repeat:repeat-x;opacity:.3}
 .sky .in{position:absolute;inset:0;max-width:720px;margin:0 auto}
-.hart{position:absolute;right:0;top:calc(var(--sat) + 6px);width:min(100%,460px);height:var(--hh);pointer-events:none}
-.hart .g1{transform-origin:340px 58px;animation:spin 60s linear infinite}
-.hart .g2{transform-origin:270px 112px;animation:spin 40s linear infinite reverse}
+.hbox{position:absolute;right:0;top:calc(var(--sat) + 6px);width:min(100%,460px);height:var(--hh);display:flex;align-items:flex-end;justify-content:flex-end}
+.hb2{position:relative;width:min(100%,calc(var(--hh)*400/260));aspect-ratio:400/260}
+.hart{position:absolute;inset:0;width:100%;height:100%}
+.gear{position:absolute;display:block;opacity:.62;will-change:transform;animation:spin 72s linear infinite}
+.gear.g2{animation:spin 36s linear infinite reverse}
+.sky.rest .gear{animation-play-state:paused}
 .hart .rise{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 2.2s cubic-bezier(.3,.7,.2,1) .2s forwards}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -600,6 +631,7 @@ details.sec{position:relative;margin-top:14px;border-radius:20px;
   -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
   border:1px solid rgba(255,255,255,.75);
   box-shadow:0 0 0 1px rgba(27,42,74,.08),0 0 0 4px rgba(255,255,255,.18),inset 0 0 0 1px rgba(217,181,106,.28),var(--sh)}
+#hold-sec ~ details.sec{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(255,254,250,.86),rgba(251,247,238,.82))}
 details.sec::before,details.sec::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;border-color:var(--gold-l)}
 details.sec::before{top:5px;left:5px;border-top:1.5px solid var(--gold-l);border-left:1.5px solid var(--gold-l);border-radius:5px 0 0 0}
 details.sec::after{bottom:5px;right:5px;border-bottom:1.5px solid var(--gold-l);border-right:1.5px solid var(--gold-l);border-radius:0 0 5px 0}
@@ -642,7 +674,7 @@ h2 em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.2
 .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--ai-l);opacity:.55}
 @keyframes rise{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}.chev{transition:none}
-  .hart .g1,.hart .g2{animation:none}.hart .rise{animation:none;stroke-dashoffset:0}}
+  .gear{animation:none}.hart .rise{animation:none;stroke-dashoffset:0}}
 .row1{display:flex;align-items:center;gap:10px}
 .rank{font-family:var(--mincho);font-weight:800;font-size:14px;color:#fff6ea;min-width:26px;height:26px;
   display:grid;place-items:center;border-radius:5px;flex:none;padding:0 5px;background:var(--shu-g);
@@ -725,6 +757,19 @@ h2 em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.2
 .mytools{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 #mycopy{padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);font-size:13px;cursor:pointer}
 .mut{font-size:12px;color:var(--mut)}
+.chart{margin:12px 0 2px}
+.cv{position:relative;height:112px;border-radius:10px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(244,239,228,.6)),repeating-linear-gradient(0deg,transparent 0 27px,rgba(27,42,74,.05) 27px 28px)}
+.cv svg{position:absolute;inset:0;width:calc(100% - 38px);height:100%}
+.cv path{vector-effect:non-scaling-stroke}
+.cw{fill:none;stroke-width:1.1}.ce{fill:none;stroke-width:1.5;stroke-opacity:.8;stroke-linejoin:round}
+.cl{fill:none;stroke-width:1.2;stroke-dasharray:5 4}
+.cl.tgt{stroke:var(--buy)}.cl.stp{stroke:var(--sell)}.cl.buy{stroke:var(--gold);stroke-dasharray:none;stroke-width:1}.cl.lim{stroke:var(--ai-l);stroke-dasharray:none;stroke-width:1}
+.ct{position:absolute;right:3px;transform:translateY(-50%);font-size:9.5px;font-weight:700;line-height:14px;padding:0 4px;border-radius:4px;color:#fff;background:var(--gold-d)}
+.ct.tgt{background:var(--buy)}.ct.stp{background:var(--sell)}.ct.lim{background:var(--ai-l)}
+.now{position:absolute;right:34px;width:8px;height:8px;margin:-4px 0 0;border-radius:50%;background:var(--shu);box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(207,69,39,.25);transition:top .5s ease}
+.chart figcaption{display:flex;justify-content:space-between;padding:3px 42px 0 2px;font-family:var(--mono);font-size:10px;color:var(--mut2)}
+.ck::before{content:"";display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:3px;background:#3a5488;border-radius:2px}
 details.more{margin-top:10px;border-top:1px dashed var(--line2)}
 details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
   padding:8px 0 0;font-size:11.5px;font-weight:700;color:var(--ai-l);letter-spacing:.1em}
@@ -1071,6 +1116,13 @@ APP_JS = r"""
       var c = el.getAttribute('data-px');
       if (map[c] != null) el.textContent = '¥' + Number(map[c]).toLocaleString();
     });
+    // チャートの現値の点を、最新株価の高さへ動かす（範囲の外なら端で止める）
+    document.querySelectorAll('[data-now]').forEach(function (el) {
+      var v = map[el.getAttribute('data-now')];
+      if (v == null) return;
+      var lo = parseFloat(el.getAttribute('data-lo')), hi = parseFloat(el.getAttribute('data-hi'));
+      if (hi > lo) el.style.top = Math.max(4, Math.min(96, 4 + (hi - v) / (hi - lo) * 92)).toFixed(1) + '%';
+    });
     // 🎯狙い目行：現値と乖離%を新価格で再計算
     document.querySelectorAll('.ez[data-ez-c]').forEach(function (el) {
       var c = el.getAttribute('data-ez-c');
@@ -1202,7 +1254,9 @@ APP_JS = r"""
 
   /* ---- 市場時間ポーリング：JST平日 8:55〜16:10 のみ5分毎 ---- */
   function nowJST() {
-    return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+    // 日本は常に UTC+9（夏時間なし）。時差の変換機能は起動が重いので足し算で求める
+    var n = new Date();
+    return new Date(n.getTime() + (540 + n.getTimezoneOffset()) * 60000);
   }
   function isOpen(d) {
     var wd = d.getDay();
@@ -1504,10 +1558,17 @@ APP_JS = r"""
       var top = parseFloat(getComputedStyle(nav).top) || 0;
       nav.classList.toggle('stuck', nav.getBoundingClientRect().top <= top + 0.5);
     }
+    var sky = document.querySelector('.sky');
+    if (sky && 'IntersectionObserver' in window) {     // 見えない時は歯車を止めて電池を節約
+      new IntersectionObserver(function (es) { sky.classList.toggle('rest', !es[0].isIntersecting); }).observe(sky);
+    }
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(stick); }
     }, { passive: true });
-    stick();
+    // 最初の1回は、画面の配置が決まった後に呼ばれる仕組みに任せる（起動中に配置の計算を割り込ませない）
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) { o.disconnect(); stick(); }).observe(nav);
+    } else { stick(); }
   })();
 })();
 """
@@ -2062,7 +2123,10 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
 
     mk = market_map(cfg)
     buy_sub = "TECH × FUNDAMENTAL" if any(b.combined is not None for b in buys) else "BUY SIGNALS"
-    buy_cards = "".join(_card(i, a, True, mk.get(a.code, "")) for i, a in enumerate(buys, 1))
+    buy_cards = "".join(_card(i, a, True, mk.get(a.code, ""), V.chart(
+        scan.frames.get(a.code), _esc(a.code),
+        [("利確", a.target, "tgt"), ("指値", (a.ez or {}).get("dip"), "lim"), ("損切", a.stop, "stp")]))
+        for i, a in enumerate(buys, 1))
 
     hold_section = ""
     if holds:
@@ -2073,7 +2137,7 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
             tgt, stp = _holding_levels(h, a, cfg, st)
             if tgt is not None and stp is not None:
                 a.bt = R.S.barrier_stats(scan.frames.get(h["code"]), a.price, tgt, stp)
-        hc = "".join(_holding_card(h, a, cfg, st) for h, a in zip(holds, hold_as))
+        hc = "".join(_holding_card(h, a, cfg, st, scan.frames.get(h["code"])) for h, a in zip(holds, hold_as))
         hold_section = _section("保有銘柄", "MY HOLDINGS", hc, "watch",
                                 extra=GH_GEAR, head_extra=GH_PANEL, sid="hold-sec",
                                 count=len(holds))
@@ -2103,11 +2167,7 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
         '<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<title>株オラクル — Kabu Oracle</title>'
-        '<link rel="preconnect" href="https://fonts.googleapis.com">'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        '<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800'
-        '&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600'
-        '&display=swap" rel="stylesheet">'
+        + _font_preload() +
         '<link rel="manifest" href="manifest.json">'
         '<meta name="theme-color" content="#0d1730">'
         '<meta name="mobile-web-app-capable" content="yes">'
@@ -2115,15 +2175,13 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         '<meta name="apple-mobile-web-app-title" content="株オラクル">'
         '<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">'
-        '<style>' + CSS + XLINK_CSS + THEME_X_CSS + '</style></head>'
+        '<style>' + _font_css() + CSS + XLINK_CSS + THEME_X_CSS + '</style></head>'
     )
 
-    body = f'''<body data-total="{total}"><div class="sky" aria-hidden="true"><span class="wave"></span><span class="kasumi"></span><div class="in"><svg class="hart" viewBox="0 0 400 260" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    body = f'''<body data-total="{total}"><div class="sky" aria-hidden="true"><span class="wave"></span><span class="kasumi"></span><div class="in"><div class="hbox"><div class="hb2">{V.hero_gears()}<svg class="hart" viewBox="0 0 400 260" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       <defs><linearGradient id="rz" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#e8b86a" stop-opacity="0"/><stop offset=".35" stop-color="#e2593a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a4d"/></linearGradient>
       <filter id="gl" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
       <g fill="none" stroke="#d9b56a">
-        <g class="g1" opacity=".34"><circle cx="340" cy="58" r="44" stroke-width="7" stroke-dasharray="6.9 4.6"/><circle cx="340" cy="58" r="36" stroke-width="1.2"/><circle cx="340" cy="58" r="12" stroke-width="1.5"/><path d="M340 22V46M340 70V94M304 58H328M352 58H376M315 33L331 49M349 67L365 83M365 33L349 49M331 67L315 83" stroke-width="1.2"/></g>
-        <g class="g2" opacity=".3"><circle cx="270" cy="112" r="21" stroke-width="5" stroke-dasharray="4.4 3.9"/><circle cx="270" cy="112" r="15" stroke-width="1"/><circle cx="270" cy="112" r="5" stroke-width="1.2"/></g>
         <g opacity=".3" stroke-width="1.1"><path d="M236 18H270L284 32H300"/><path d="M392 120V150L378 164H330"/><path d="M226 158H252L264 146"/>
         <circle cx="236" cy="18" r="2.6"/><circle cx="330" cy="164" r="2.6"/><circle cx="226" cy="158" r="2.6"/></g>
       </g>
@@ -2131,7 +2189,7 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
       <polyline class="rise" points="0,244 52,226 92,234 140,200 182,210 228,168 268,178 318,122 380,78" fill="none" stroke="url(#rz)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <g fill="#0d1730" stroke="#f0d796" stroke-width="1.6"><circle cx="228" cy="168" r="3.2"/><circle cx="318" cy="122" r="3.6"/></g>
       <path d="M371 72L390 70L381 87Z" fill="#ff7a4d"/>
-    </svg></div></div><div class="wrap">
+    </svg></div></div></div></div><div class="wrap">
   <header>
     
     <div class="brand"><span class="logo" aria-hidden="true">株</span><h1>株オラクル</h1><span class="en">Kabu Oracle</span></div>
@@ -2219,11 +2277,14 @@ def write_dashboard(cfg: dict, scan=None, store=None, st=None, track: bool = Fal
     stocks = data.pop("stocks", [])
     (DOCS / "index.html").write_text(page, encoding="utf-8")
     (DOCS / "stocks.json").write_text(
-        json.dumps(stocks, ensure_ascii=False, default=str), encoding="utf-8")
+        json.dumps(stocks, ensure_ascii=False, default=str, separators=(",", ":")), encoding="utf-8")
     (DOCS / "app.js").write_text(APP_JS + XLINK_JS.replace("__SELF__", "kabu"), encoding="utf-8")
     (DOCS / "data.json").write_text(
         json.dumps(data, ensure_ascii=False, default=str, indent=2), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+    (DOCS / "fonts").mkdir(exist_ok=True)
+    for f in [FONTS / f"{n}.woff2" for *_, n in FONT_FACES] + [FONTS / "LICENSE.txt"]:   # 書体（kabu/assets/fonts が元）
+        (DOCS / "fonts" / f.name).write_bytes(f.read_bytes())
     for name in ("icon-192.png", "icon-512.png", "apple-touch-icon.png"):   # アプリのアイコン（kabu/assets が元）
         try:
             (DOCS / name).write_bytes((ASSETS / name).read_bytes())
