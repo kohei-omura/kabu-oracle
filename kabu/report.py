@@ -166,6 +166,9 @@ def _perf_section(perf: dict, recs: list) -> str:
             f'{perf["avg"]:+.2f}%</b><i>95%: {perf["avg_lo"]:+.2f}〜{perf["avg_hi"]:+.2f}%</i></div>'
             f'<div class="pt"><span>約定率</span><b>{perf["fill"] if perf["fill"] is not None else "—"}%</b>'
             f'<i>{perf["tried"]}件中</i></div>')
+        if perf.get("vs") is not None:
+            tiles += (f'<div class="pt"><span>日経平均との差</span><b class="{"pos" if perf["vs"] >= 0 else "neg"}">'
+                      f'{perf["vs"]:+.2f}%</b><i>95%: {perf["vs_lo"]:+.2f}〜{perf["vs_hi"]:+.2f}%</i></div>')
         mix = (f'<div class="pmix">決着 {n}件（利確 {perf["tp"]}・損切 {perf["sl"]}・時間切れ {perf["to"]}）'
                f'／未決 {perf["open"]}件／{_esc(perf.get("since") or "")} から記録</div>')
     else:
@@ -185,7 +188,9 @@ def _perf_section(perf: dict, recs: list) -> str:
             f'{"<div class=plist>" + "".join(rows) + "</div>" if rows else ""}'
             '<p class="pnote">※買い候補を「翌営業日に🎯指値で買い、利確/損切に先に届いた方で売る（20営業日で時間切れ）」'
             'とした場合の実績です。同じ日に両方に届いた日は損切として数えています。手数料・税は含みません。'
-            '件数が少ないうちは信頼区間が広く、良し悪しはまだ言えません。</p></div>')
+            '同じ銘柄を持っている間に出た候補は1回と数えます。「日経平均との差」は、同じ期間に日経平均を持っていた場合との差です。'
+            '95%の範囲が0をまたぐうちは、良し悪しは言えません。'
+            '過去5年の検証（891銘柄）では、テクニカルの選び方は無作為に選んだ場合と差がありませんでした。</p></div>')
     return _section("📈 ランキングの実績", "TRACK RECORD", body, "buy", sid="perf-sec",
                     count=n, open_=False)
 
@@ -293,9 +298,9 @@ def _long_box(price: float, fund, on: bool) -> str:
                 '財務データが未取得のため、長期の目安株価は表示できません。</div></div>')
     chips = "".join(f'<span class="ltc" data-lt-n="{n}">{n}年後 <b>¥{v:,}</b></span>'
                     for n, v in o["proj"])
-    glabel = "横ばい想定" if o["flat"] else "+{:.1f}% 想定".format(o["g"])
+    glabel = "横ばい想定" if o["flat"] else "年 +{:.1f}% 想定".format(o["g"])
     head = (f'<div class="lthd">📈 長期保有の目安'
-            f'<span class="ltg">年 {glabel}</span></div>')
+            f'<span class="ltg">{glabel}</span></div>')
     notes = []
     if o["target"]:
         if o["years"]:
@@ -326,7 +331,7 @@ def fixed_levels(h: dict, atr: float, cur: float, cfg: dict, st: dict):
       ATR で計算して data/state.json の levels に保存し、以後はずっとその値を使う
     ・損切は買値の -risk.max_stop_pct% より深くしない（長期保有は max_stop_pct_long）
     ・買ってからの最高値（hi）が利確までの道のりの risk.breakeven_at 以上に届いたら、
-      損切を買値に引き上げる（建値ストップ＝含み益を負けに変えない）
+      損切を買値に引き上げる（建値ストップ。検証で逆効果だったため既定は 0＝使わない）
     ・買値を書き換えたとき（買い増しで平均単価が変わった等）だけ計算し直す
     ・ATR が出せないときは作らない（利確=損切=買値 になって誤発報するのを防ぐ）
     返り値 (利確, 損切)。決められない側は None。
@@ -354,7 +359,8 @@ def fixed_levels(h: dict, atr: float, cur: float, cfg: dict, st: dict):
     t = lv["target"] if tgt is None else tgt
     s = S.cap_stop(buy or cur, lv["stop"], cfg, long) if stp is None else stp
     be = float((cfg.get("risk") or {}).get("breakeven_at") or 0)
-    if stp is None and be > 0 and buy and t and t > buy and lv.get("hi", 0) >= buy + (t - buy) * be:
+    hit = be > 0 and buy and t and t > buy and lv.get("hi", 0) >= buy + (t - buy) * be
+    if stp is None and buy and (hit or lv.get("be")):     # 一度引き上げた損切は、設定を切っても下げない
         s = max(s, float(buy))
         if not lv.get("be"):
             lv["be"], lv["be_told"] = True, False   # 次の保有チェックで1回だけ知らせる
@@ -497,7 +503,7 @@ CSS = """
   --gold:#a8802f; --gold-l:#d9b56a; --gold-d:#8a6620;
   --gold-g:linear-gradient(135deg,#f3dc9c,#cda24c 45%,#8f6a22);
   --shu-g:linear-gradient(145deg,#e35d3d,#c33e22 60%,#9f2c15);
-  --ink:#1b2133; --fg:#1b2133; --mut:#5a6174; --mut2:#868b98;
+  --ink:#1b2133; --fg:#1b2133; --mut:#5a6174; --mut2:#666c7c;
   --line:rgba(27,42,74,.12); --line2:rgba(27,42,74,.2);
   --bg:var(--washi); --bg2:var(--paper2); --card:var(--paper); --card2:var(--paper2);
   --buy:#1d7a50; --sell:#b62a3d; --hold:#6b7286; --blue:var(--ai-l);
@@ -535,7 +541,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);z-i
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E %3Cg fill='none' stroke='%237d9bd6' stroke-opacity='0.5' stroke-width='1.1'%3E%3Ccircle cx='40' cy='0' r='20' fill='%2318295a'/%3E%3Ccircle cx='40' cy='0' r='19'/%3E%3Ccircle cx='40' cy='0' r='14.5'/%3E%3Ccircle cx='40' cy='0' r='10'/%3E%3Ccircle cx='40' cy='0' r='5.5'/%3E%3Ccircle cx='0' cy='20' r='20' fill='%2318295a'/%3E%3Ccircle cx='0' cy='20' r='19'/%3E%3Ccircle cx='0' cy='20' r='14.5'/%3E%3Ccircle cx='0' cy='20' r='10'/%3E%3Ccircle cx='0' cy='20' r='5.5'/%3E%3Ccircle cx='80' cy='20' r='20' fill='%2318295a'/%3E%3Ccircle cx='80' cy='20' r='19'/%3E%3Ccircle cx='80' cy='20' r='14.5'/%3E%3Ccircle cx='80' cy='20' r='10'/%3E%3Ccircle cx='80' cy='20' r='5.5'/%3E%3Ccircle cx='40' cy='40' r='20' fill='%2318295a'/%3E%3Ccircle cx='40' cy='40' r='19'/%3E%3Ccircle cx='40' cy='40' r='14.5'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='5.5'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 28px;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,#000 60%,transparent);mask-image:linear-gradient(180deg,transparent,#000 35%,#000 60%,transparent)}
 .sky .kasumi{position:absolute;left:-10%;right:-10%;top:calc(var(--sat) + var(--hh) + 20px);height:120px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'%3E %3Cg fill='%23f4efe4'%3E%3Cpath d='M0 70 C60 70 70 52 130 52 H330 C380 52 385 70 430 70 H600 V120 H0Z' opacity='.55'/%3E %3Cpath d='M0 96 C40 96 50 82 100 82 H250 C290 82 300 96 340 96 H520 C560 96 570 84 600 84 V120 H0Z' opacity='.8'/%3E%3C/g%3E%3C/svg%3E");background-size:600px 120px;background-repeat:repeat-x;opacity:.3}
+  -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent);mask-image:linear-gradient(180deg,#000 45%,transparent);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'%3E %3Cg fill='%23f4efe4'%3E%3Cpath d='M0 70 C60 70 70 52 130 52 H330 C380 52 385 70 430 70 H600 V120 H0Z' opacity='.55'/%3E %3Cpath d='M0 96 C40 96 50 82 100 82 H250 C290 82 300 96 340 96 H520 C560 96 570 96 600 96 V120 H0Z' opacity='.8'/%3E%3C/g%3E%3C/svg%3E");background-size:600px 120px;background-repeat:repeat-x;opacity:.3}
 .sky .in{position:absolute;inset:0;max-width:720px;margin:0 auto}
 .hart{position:absolute;right:0;top:calc(var(--sat) + 6px);width:min(100%,460px);height:var(--hh);pointer-events:none}
 .hart .g1{transform-origin:340px 58px;animation:spin 60s linear infinite}
@@ -566,6 +573,10 @@ header{position:relative;min-height:var(--hh);padding:24px 4px 92px;color:#f3efe
 .refresh{margin-left:2px;color:#f3dc9c!important;border-radius:99px!important}
 .regime{display:inline-flex;align-items:center;margin-top:10px;font-size:12.5px;font-weight:700;color:#fff6e6;padding:6px 13px;border-radius:12px}
 header .xapp{color:#f3dc9c!important;margin-left:6px}
+.stale{margin-top:10px;font-size:12.5px;font-weight:700;line-height:1.55;color:#fff3ec;padding:9px 13px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(207,69,39,.78),rgba(168,50,26,.7));border:1px solid rgba(255,190,165,.55);
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
+.stale[hidden]{display:none}
 
 /* --- ジャンプメニュー：すりガラス --- */
 .jump{position:sticky;top:var(--sat);z-index:20;display:flex;gap:5px;align-items:center;overflow-x:auto;
@@ -590,8 +601,8 @@ details.sec{position:relative;margin-top:14px;border-radius:20px;
   border:1px solid rgba(255,255,255,.75);
   box-shadow:0 0 0 1px rgba(27,42,74,.08),0 0 0 4px rgba(255,255,255,.18),inset 0 0 0 1px rgba(217,181,106,.28),var(--sh)}
 details.sec::before,details.sec::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;border-color:var(--gold-l)}
-details.sec::before{top:5px;left:5px;border-top:1.5px solid;border-left:1.5px solid;border-radius:5px 0 0 0}
-details.sec::after{bottom:5px;right:5px;border-bottom:1.5px solid;border-right:1.5px solid;border-radius:0 0 5px 0}
+details.sec::before{top:5px;left:5px;border-top:1.5px solid var(--gold-l);border-left:1.5px solid var(--gold-l);border-radius:5px 0 0 0}
+details.sec::after{bottom:5px;right:5px;border-bottom:1.5px solid var(--gold-l);border-right:1.5px solid var(--gold-l);border-radius:0 0 5px 0}
 section{margin-top:14px}
 .sh{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:15px 16px 14px 20px;
   position:relative;user-select:none;-webkit-user-select:none}
@@ -636,7 +647,7 @@ h2 em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.2
 .rank{font-family:var(--mincho);font-weight:800;font-size:14px;color:#fff6ea;min-width:26px;height:26px;
   display:grid;place-items:center;border-radius:5px;flex:none;padding:0 5px;background:var(--shu-g);
   box-shadow:0 0 0 1px #8f2a13,0 2px 6px -2px rgba(207,69,39,.6);transform:rotate(-2deg)}
-.title{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title{flex:1;min-width:0;display:flex;align-items:center;gap:0 8px;flex-wrap:wrap;line-height:1.4}
 .code{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.02em;color:var(--ai-d)}
 .name{font-size:13.5px;font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .seg{flex:none;font-family:var(--mono);font-size:9.5px;font-weight:600;padding:0 5px;border-radius:4px;
@@ -691,7 +702,7 @@ h2 em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.2
 .bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2)}
 .bar-pos{position:absolute;left:50%;top:0;bottom:0;background:linear-gradient(90deg,var(--gold-l),var(--shu));border-radius:99px}
 .bar-neg{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--ai-l),rgba(58,84,136,.35));border-radius:99px}
-.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:10px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin-top:10px}
 .lv{font-family:var(--mono);font-size:11.5px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);
   background:var(--paper);font-variant-numeric:tabular-nums;text-align:center;color:var(--ink)}
 .lv.tgt{color:var(--buy);border-color:rgba(29,122,80,.3);background:var(--buy-t)}
@@ -724,7 +735,7 @@ details.more[open] .mchev{transform:translateY(1px) rotate(225deg)}
 details.more[open]>summary span:first-child::after{content:"を閉じる"}
 .mbody{padding-top:2px}
 .perf{padding:14px}
-.ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 .pt{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center;background:var(--paper)}
 .pt::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:2px;background:var(--gold-g);border-radius:2px}
 .pt span{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
@@ -2036,7 +2047,7 @@ def build_html(cfg: dict, scan=None, store=None, st=None, track: bool = False) -
     # 📈 買い候補の実績（大引け後だけ記録・採点。昼などは保存済みの結果を表示）
     from . import tracker as TR
     try:
-        perf = TR.update(buys, scan.frames, now.date().isoformat(), add=track)
+        perf = TR.update(buys, scan.frames, now.date().isoformat(), add=track, bench=scan.bench)
         perf_recs = TR.load()
     except Exception as e:  # noqa  実績の失敗でダッシュボードを止めない
         print(f"[picks] 失敗: {e}")

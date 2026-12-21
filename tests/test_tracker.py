@@ -89,6 +89,21 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual([r["d"] for r in TR.independent(recs)], ["2026-11-02", "2026-11-05"])
         self.assertEqual(TR.summary(recs)["n"], 1)
 
+    def test_bench_and_weekly_ci(self):
+        b = bars([(0, 0, 0, 100), (0, 0, 0, 101), (0, 0, 0, 104)])
+        r = pick(s="win", ret=10.0, fd="2026-11-03", xd="2026-11-04")
+        TR.add_bench([r], b)
+        self.assertEqual(r["b"], 4.0)                       # 買う前日の終値100 → 決着日104
+        xs, same, apart = [1.0, 1.2, -1.0, -1.2], ["2026-11-02"] * 2 + ["2026-11-09"] * 2, \
+            ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23"]
+        wide, narrow = TR.mean_ci(xs, same), TR.mean_ci(xs, apart)
+        self.assertGreater(wide[2] - wide[1], narrow[2] - narrow[1])   # 同じ週に固まるほど幅は広い
+
+    def test_vs_index_needs_enough_trades(self):
+        rec = [pick(c=str(i), d=f"2026-11-{2 + 7 * (i % 3):02d}", s="win", ret=3.0, b=1.0, xd="2026-11-30") for i in range(24)]
+        self.assertNotIn("vs", TR.summary(rec[:10]))
+        self.assertEqual(TR.summary(rec)["vs"], 2.0)
+
     def test_record_dedupes_and_roundtrip(self):
         buys = [{"code": "1111", "name": "A", "price": 100, "target": 110, "stop": 95,
                  "ez": {"dip": 99}}, {"code": "2222", "name": "B", "price": 50,
