@@ -1,6 +1,6 @@
 {
-  "generated": "2026.12.22 08:26",
-  "total": 3666,
+  "generated": "2026.12.22 08:53",
+  "total": 3364,
   "regime": {
     "label": "もみ合い",
     "icon": "☁",
@@ -66,9 +66,9 @@
         },
         "eps": 53.8,
         "div": 29.0,
-        "score": 60.0
+        "score": 59.0
       },
-      "combined": 68.0,
+      "combined": 67.6,
       "bt": {
         "win_rate": 63,
         "days_tp": 21,
@@ -140,9 +140,9 @@
         },
         "eps": -49.58,
         "div": 0.0,
-        "score": 34.0
+        "score": 32.0
       },
-      "combined": 66.8,
+      "combined": 66.2,
       "bt": {
         "win_rate": 18,
         "days_tp": 9,
@@ -225,9 +225,9 @@
         },
         "eps": 43.58,
         "div": 20.1,
-        "score": 68.0
+        "score": 67.0
       },
-      "combined": 63.5,
+      "combined": 63.6,
       "bt": {
         "win_rate": 59,
         "days_tp": 14,
@@ -311,7 +311,7 @@
         "div": 235.0,
         "score": 78.0
       },
-      "combined": 59.6,
+      "combined": 60.1,
       "bt": {
         "win_rate": 51,
         "days_tp": 20,
@@ -392,9 +392,9 @@
         },
         "eps": 168.77,
         "div": 55.0,
-        "score": 49.0
+        "score": 50.0
       },
-      "combined": 54.0,
+      "combined": 54.7,
       "bt": {
         "win_rate": 64,
         "days_tp": 16,
@@ -478,9 +478,9 @@
         },
         "eps": 144.01,
         "div": 72.0,
-        "score": 50.0
+        "score": 51.0
       },
-      "combined": 53.9,
+      "combined": 54.5,
       "bt": {
         "win_rate": 54,
         "days_tp": 14,
@@ -499,177 +499,6 @@
         "amount": 371000,
         "loss": 29680,
         "lot_loss": 29680,
-        "cap": 10000,
-        "weak": false
-      },
-      "fair": null
-    },
-    {
-      "code": "6814",
-      "name": "古野電気",
-      "price": 8650.0,
-      "score": 70.0,
-      "signal": "HOLD",
-      "confidence": 70,
-      "entry": 8650.0,
-      "stop": 7958.0,
-      "target": 9762.6,
-      "rr": 1.61,
-      "atr": 370.87,
-      "turnover": 1813402950,
-      "reasons": [
-        "中期上昇トレンド（EMA25>EMA75）",
-        "上バンド接近（過熱）",
-        "出来高急増（平均比 2.1倍）",
-        "指数より強い（相対力プラス）"
-      ],
-      "factors": {
-        "trend": 1.0,
-        "momentum": 1.0,
-        "meanrev": -1.0,
-        "volume": 1.0,
-        "relstr": 1.0
-      },
-      "error": null,
-      "fund": {
-        "per": 21.0,
-        "pbr": 2.98,
-        "roe": 14.1,
-        "eqr": 64.2,
-        "divy": 1.85,
-        "growth": -22.3,
-        "theo": 7018,
-        "cons": {
-          "judg": {
-            "株マップ": {
-              "fair": 7018,
-              "lab": "o",
-              "gap": 23
-            },
-            "PER": {
-              "fair": 6169,
-              "lab": "o",
-              "gap": 40
-            },
-            "ROE": {
-              "fair": 5121,
-              "lab": "o",
-              "gap": 69
-            }
-          },
-          "und": 0,
-          "avail": 3,
-          "buy": false
-        },
-        "eps": 411.28,
-        "div": 160.0,
-        "score": 48.0
-      },
-      "combined": 52.5,
-      "bt": {
-        "win_rate": 39,
-        "days_tp": 12,
-        "days_sl": 8,
-        "n": 234
-      },
-      "ez": {
-        "dip": 8650,
-        "hi": 8650,
-        "gap": 0.0,
-        "prob": 77,
-        "note": "現値付近で約定しやすい"
-      },
-      "size": {
-        "shares": 0,
-        "amount": 865000,
-        "loss": 69200,
-        "lot_loss": 69200,
-        "cap": 10000,
-        "weak": false
-      },
-      "fair": null
-    },
-    {
-      "code": "4398",
-      "name": "ブロードバンドセキュリティ",
-      "price": 3450.0,
-      "score": 70.0,
-      "signal": "HOLD",
-      "confidence": 70,
-      "entry": 3450.0,
-      "stop": 3174.0,
-      "target": 4150.0,
-      "rr": 2.54,
-      "atr": 271.76,
-      "turnover": 289613400,
-      "reasons": [
-        "中期上昇トレンド（EMA25>EMA75）",
-        "RSI 75（買われすぎ）",
-        "上バンド接近（過熱）",
-        "出来高急増（平均比 2.3倍）",
-        "指数より強い（相対力プラス）"
-      ],
-      "factors": {
-        "trend": 1.0,
-        "momentum": 1.0,
-        "meanrev": -1.0,
-        "volume": 1.0,
-        "relstr": 1.0
-      },
-      "error": null,
-      "fund": {
-        "per": 32.3,
-        "pbr": 6.28,
-        "roe": 19.4,
-        "eqr": 54.0,
-        "divy": 0.49,
-        "growth": 26.7,
-        "theo": 1762,
-        "cons": {
-          "judg": {
-            "株マップ": {
-              "fair": 1762,
-              "lab": "o",
-              "gap": 96
-            },
-            "PER": {
-              "fair": 1604,
-              "lab": "o",
-              "gap": 115
-            },
-            "ROE": {
-              "fair": 1332,
-              "lab": "o",
-              "gap": 159
-            }
-          },
-          "und": 0,
-          "avail": 3,
-          "buy": false
-        },
-        "eps": 106.96,
-        "div": 17.0,
-        "score": 47.0
-      },
-      "combined": 52.4,
-      "bt": {
-        "win_rate": 58,
-        "days_tp": 22,
-        "days_sl": 13,
-        "n": 155
-      },
-      "ez": {
-        "dip": 3450,
-        "hi": 3450,
-        "gap": 0.0,
-        "prob": 79,
-        "note": "現値付近で約定しやすい"
-      },
-      "size": {
-        "shares": 0,
-        "amount": 345000,
-        "loss": 27600,
-        "lot_loss": 27600,
         "cap": 10000,
         "weak": false
       },
@@ -737,7 +566,7 @@
         "div": 20.0,
         "score": 47.0
       },
-      "combined": 52.0,
+      "combined": 52.8,
       "bt": {
         "win_rate": 55,
         "days_tp": 21,
@@ -756,6 +585,92 @@
         "amount": 372000,
         "loss": 23040,
         "lot_loss": 23040,
+        "cap": 10000,
+        "weak": false
+      },
+      "fair": null
+    },
+    {
+      "code": "4398",
+      "name": "ブロードバンドセキュリティ",
+      "price": 3450.0,
+      "score": 70.0,
+      "signal": "HOLD",
+      "confidence": 70,
+      "entry": 3450.0,
+      "stop": 3174.0,
+      "target": 4150.0,
+      "rr": 2.54,
+      "atr": 271.76,
+      "turnover": 289613400,
+      "reasons": [
+        "中期上昇トレンド（EMA25>EMA75）",
+        "RSI 75（買われすぎ）",
+        "上バンド接近（過熱）",
+        "出来高急増（平均比 2.3倍）",
+        "指数より強い（相対力プラス）"
+      ],
+      "factors": {
+        "trend": 1.0,
+        "momentum": 1.0,
+        "meanrev": -1.0,
+        "volume": 1.0,
+        "relstr": 1.0
+      },
+      "error": null,
+      "fund": {
+        "per": 32.3,
+        "pbr": 6.28,
+        "roe": 19.4,
+        "eqr": 54.0,
+        "divy": 0.49,
+        "growth": 26.7,
+        "theo": 1762,
+        "cons": {
+          "judg": {
+            "株マップ": {
+              "fair": 1762,
+              "lab": "o",
+              "gap": 96
+            },
+            "PER": {
+              "fair": 1604,
+              "lab": "o",
+              "gap": 115
+            },
+            "ROE": {
+              "fair": 1332,
+              "lab": "o",
+              "gap": 159
+            }
+          },
+          "und": 0,
+          "avail": 3,
+          "buy": false
+        },
+        "eps": 106.96,
+        "div": 17.0,
+        "score": 47.0
+      },
+      "combined": 52.5,
+      "bt": {
+        "win_rate": 58,
+        "days_tp": 22,
+        "days_sl": 13,
+        "n": 155
+      },
+      "ez": {
+        "dip": 3450,
+        "hi": 3450,
+        "gap": 0.0,
+        "prob": 79,
+        "note": "現値付近で約定しやすい"
+      },
+      "size": {
+        "shares": 0,
+        "amount": 345000,
+        "loss": 27600,
+        "lot_loss": 27600,
         "cap": 10000,
         "weak": false
       },
@@ -823,7 +738,7 @@
         "div": 8.0,
         "score": 44.0
       },
-      "combined": 50.5,
+      "combined": 51.0,
       "bt": {
         "win_rate": 48,
         "days_tp": 25,
@@ -842,6 +757,92 @@
         "amount": 137000,
         "loss": 9700,
         "lot_loss": 1940,
+        "cap": 10000,
+        "weak": false
+      },
+      "fair": null
+    },
+    {
+      "code": "3692",
+      "name": "ＦＦＲＩセキュリティ",
+      "price": 8300.0,
+      "score": 70.0,
+      "signal": "HOLD",
+      "confidence": 70,
+      "entry": 8300.0,
+      "stop": 7636.0,
+      "target": 9800.0,
+      "rr": 2.26,
+      "atr": 506.99,
+      "turnover": 1652356400,
+      "reasons": [
+        "中期上昇トレンド（EMA25>EMA75）",
+        "上バンド接近（過熱）",
+        "出来高急増（平均比 2.9倍）",
+        "指数より強い（相対力プラス）",
+        "値幅制限内に調整"
+      ],
+      "factors": {
+        "trend": 1.0,
+        "momentum": 1.0,
+        "meanrev": -1.0,
+        "volume": 1.0,
+        "relstr": 1.0
+      },
+      "error": null,
+      "fund": {
+        "per": 57.9,
+        "pbr": 17.38,
+        "roe": 30.2,
+        "eqr": 70.6,
+        "divy": 0.22,
+        "growth": 3.1,
+        "theo": 1932,
+        "cons": {
+          "judg": {
+            "株マップ": {
+              "fair": 1932,
+              "lab": "o",
+              "gap": 330
+            },
+            "PER": {
+              "fair": 2149,
+              "lab": "o",
+              "gap": 286
+            },
+            "ROE": {
+              "fair": 1803,
+              "lab": "o",
+              "gap": 360
+            }
+          },
+          "und": 0,
+          "avail": 3,
+          "buy": false
+        },
+        "eps": 143.25,
+        "div": 18.0,
+        "score": 42.0
+      },
+      "combined": 50.0,
+      "bt": {
+        "win_rate": 35,
+        "days_tp": 7,
+        "days_sl": 6,
+        "n": 239
+      },
+      "ez": {
+        "dip": 8300,
+        "hi": 8300,
+        "gap": 0.0,
+        "prob": 78,
+        "note": "現値付近で約定しやすい"
+      },
+      "size": {
+        "shares": 0,
+        "amount": 830000,
+        "loss": 66400,
+        "lot_loss": 66400,
         "cap": 10000,
         "weak": false
       },

@@ -246,6 +246,13 @@
       var c = el.getAttribute('data-px');
       if (map[c] != null) el.textContent = '¥' + Number(map[c]).toLocaleString();
     });
+    // チャートの現値の点を、最新株価の高さへ動かす（範囲の外なら端で止める）
+    document.querySelectorAll('[data-now]').forEach(function (el) {
+      var v = map[el.getAttribute('data-now')];
+      if (v == null) return;
+      var lo = parseFloat(el.getAttribute('data-lo')), hi = parseFloat(el.getAttribute('data-hi'));
+      if (hi > lo) el.style.top = Math.max(4, Math.min(96, 4 + (hi - v) / (hi - lo) * 92)).toFixed(1) + '%';
+    });
     // 🎯狙い目行：現値と乖離%を新価格で再計算
     document.querySelectorAll('.ez[data-ez-c]').forEach(function (el) {
       var c = el.getAttribute('data-ez-c');
@@ -377,7 +384,9 @@
 
   /* ---- 市場時間ポーリング：JST平日 8:55〜16:10 のみ5分毎 ---- */
   function nowJST() {
-    return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+    // 日本は常に UTC+9（夏時間なし）。時差の変換機能は起動が重いので足し算で求める
+    var n = new Date();
+    return new Date(n.getTime() + (540 + n.getTimezoneOffset()) * 60000);
   }
   function isOpen(d) {
     var wd = d.getDay();
@@ -679,10 +688,17 @@
       var top = parseFloat(getComputedStyle(nav).top) || 0;
       nav.classList.toggle('stuck', nav.getBoundingClientRect().top <= top + 0.5);
     }
+    var sky = document.querySelector('.sky');
+    if (sky && 'IntersectionObserver' in window) {     // 見えない時は歯車を止めて電池を節約
+      new IntersectionObserver(function (es) { sky.classList.toggle('rest', !es[0].isIntersecting); }).observe(sky);
+    }
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(stick); }
     }, { passive: true });
-    stick();
+    // 最初の1回は、画面の配置が決まった後に呼ばれる仕組みに任せる（起動中に配置の計算を割り込ませない）
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) { o.disconnect(); stick(); }).observe(nav);
+    } else { stick(); }
   })();
 })();
 
